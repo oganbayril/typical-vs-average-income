@@ -58,7 +58,11 @@ Known gotcha: Eurostat uses `EL`/`UK`, ISO uses `GR`/`GB`; WID uses `GR`,
 - [x] UK/Iceland snapshot, income_year, project flags (2026-10-21)
 - [x] Tiers: scheme B (0.73/0.82/0.90), tier_uncertain column (2026-10-21)
 - [x] Headline map: `src/build_map.py` -> `site/index.html` (2026-10-21, committed 2026-10-23). Second round: older-data outline, Tiers/Continuous toggle, wording "has X% of the average income", resolution test (kept 50, DATA_NOTES M1).
-- [ ] Deploy (Hetzner VPS, Caddy per-site file, DuckDNS subdomain)
+- [x] Deployed 2026-10-24: https://typical-vs-average-income.duckdns.org (Hetzner VPS,
+  `/srv/typical-vs-average-income`, Caddy file via vps-infra `add-site` run from
+  `/root/vps-infra` (not on the server PATH), template `deploy/typical-vs-average-income.caddy`).
+  deploy/PLAN.md is local only (`.git/info/exclude`). Server records: vps-infra inventory/runbook.
+  To update: rebuild, browser-test, scp the changed `site/` files, sha256 compare; no reload.
 
 Pipeline: `load_eurostat.py` -> `load_oecd.py` -> `build_headline.py` ->
 `check_robustness.py` -> `build_snapshot.py` -> `report_coverage.py` ->
