@@ -175,6 +175,55 @@ Chile, New Zealand) are further from a line than 9 in 10 changes of their
 data's age, though Australia and New Zealand only just.
 (`src/probes/probe_year_mixing.py`.)
 
+### Why coverage varies by year
+
+Countries with a value, per income year (yearly views):
+
+| 2002 | 2003 | 2004 | 2005 | 2006-08 | 2009-10 | 2011 | 2012-18 | 2019-23 | 2024 | 2025 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 8 | 16 | 28 | 30 | 33 | 35 | 38 | 41-43 | 39-42 | 32 | 1 |
+
+Mostly the sources:
+
+- **The EU survey started gradually.** EU-SILC ran in 7 countries in survey
+  year 2003, most of the old EU joined in 2004 and the rest of the EU-25 in
+  2005. Later: Bulgaria and Türkiye 2006, Romania 2007, Croatia 2010, North
+  Macedonia 2012, Serbia and Montenegro 2013, Albania 2017, Kosovo 2018 (one
+  year). Income year = survey year - 1, so income year 2002 has 8 countries.
+- **The latest year is not complete yet.** Income year 2024 (survey 2025) is
+  published for most EU countries, but not yet for Switzerland, Montenegro,
+  North Macedonia or Albania. The OECD database runs 1-3 years behind
+  (income 2023 for most countries, 2020 for Australia, 2021 for Japan).
+  Income year 2025 has only Costa Rica, so the slider stops at 2024 (Costa
+  Rica still shows in the Latest view).
+- **Some OECD countries are covered only every few years:** Australia and
+  Mexico every 2 years, Chile every 2-3, Japan 2 years in total.
+- **Some series stop or never start:** the UK left EU-SILC after Brexit
+  (last income year 2017), Iceland's Eurostat series ends in 2019, Colombia
+  is not in the OECD database, and Bosnia and Herzegovina and Liechtenstein
+  have no data from either source.
+
+And two choices made here, on purpose:
+
+- **The UK is not topped up with OECD values in the yearly views.** The OECD
+  has UK income years 2018-2023, but a country's series never mixes two
+  sources (different methods and year labels). They appear only in the
+  Latest view, hatched.
+- **Only the OECD's current income definition is used.** 40 country-years
+  from 2002 onward exist only on older OECD definitions and are left out:
+  mostly before 2012 (USA 2005-2012, Japan 2003-2015 with gaps, Korea
+  2006-2010, Australia and Mexico 3 years each), plus Israel 2011-2022 on a
+  previous definition, so the OECD's current series has one year for Israel.
+  The definitions split and count income components differently (the OECD
+  publishes them as separate series, "income definition until 2011" and
+  "since 2012"), so joining them would put a break
+  inside a country's series and make its trend partly a change of method.
+  Adding them with a break flag is possible later if longer non-European
+  series are wanted.
+
+The pre-EU-SILC Eurostat values that are dropped (90 values, income years
+1994-2000) are all before the map's first year, so they cost nothing here.
+
 ### Base map resolution
 
 The map uses Natural Earth's 1:50m outlines (`RESOLUTION = 50` in
