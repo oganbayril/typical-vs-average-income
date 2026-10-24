@@ -256,6 +256,14 @@ NEVER_COVERED = {
     "COL": "OECD member, but not covered by the OECD Income Distribution Database.",
 }
 
+# Extra hover line for a country, in every view (with or without a value).
+COUNTRY_NOTES = {
+    # The OECD has Israel for income years 2011-2022 too, but only on a previous
+    # income definition; the project uses the current definition only (DATA_NOTES.md).
+    "ISR": ("The OECD's current-definition series has one year for Israel; "
+            "earlier years use an older definition and are not shown."),
+}
+
 
 # --- data -> table ---------------------------------------------------------------
 
@@ -300,6 +308,9 @@ def value_hover(row, name, uncertain, older):
         note = f"{note} Tier may differ under Eurostat's method.".strip()
     if note:
         lines.append(wrap(note))
+    iso3 = row["country"]
+    if iso3 in COUNTRY_NOTES:
+        lines.append(wrap(COUNTRY_NOTES[iso3]))
     return "<br>".join(lines)
 
 
@@ -319,9 +330,19 @@ def no_data_hover(iso3, frame, series_by_country):
                       f"so the latest view leaves it grey.")
         elif iso3 in EUROSTAT_DISCONTINUED and int(frame) > last:
             reason = f"Eurostat stopped covering this country after income year {last}."
+        elif first == last:
+            reason = f"No {source} value for this year (data for income year {first} only)."
+        elif int(frame) < first:
+            reason = f"No {source} value yet: this country's series starts with income year {first}."
+        elif int(frame) > last:
+            reason = f"Not published yet: the latest {source} value is for income year {last}."
         else:
-            reason = f"No {source} value for this year (data for income years {first}-{last}, with gaps)."
-    return "<br>".join([title, "No data", wrap(reason)])
+            reason = (f"No {source} value for this year: the series ({first}-{last}) "
+                      f"skips some years.")
+    lines = [title, "No data", wrap(reason)]
+    if iso3 in COUNTRY_NOTES:
+        lines.append(wrap(COUNTRY_NOTES[iso3]))
+    return "<br>".join(lines)
 
 
 def serbia_note(hover, kosovo):
