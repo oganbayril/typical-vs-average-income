@@ -3,7 +3,7 @@
 How far is the typical person from the average? The median household income
 as a share of the mean, across European and OECD countries.
 
-**Live map: https://typical-vs-average-income.duckdns.org**
+**Live map: https://typical-vs-average-income.oganbayril.com**
 
 ![The typical person's income as a % of the average, Europe, latest year per country](images/map_latest_europe.png)
 

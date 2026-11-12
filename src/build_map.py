@@ -71,9 +71,9 @@ SITE_DIR = PROJECT_ROOT / "site"
 IMAGES_DIR = PROJECT_ROOT / "images"
 
 # Where the page will live and where its code lives. Link previews (Open
-# Graph) need ABSOLUTE https URLs. The site is not deployed yet: SITE_URL is
-# the planned DuckDNS address (same pattern as food-housing-spending-share).
-SITE_URL = "https://typical-vs-average-income.duckdns.org/"
+# Graph) need ABSOLUTE https URLs. SITE_URL is the live address (moved from
+# DuckDNS to this oganbayril.com subdomain on 2026-11-12).
+SITE_URL = "https://typical-vs-average-income.oganbayril.com/"
 REPO_URL = "https://github.com/oganbayril/typical-vs-average-income"
 HEADLINE = "How far is the typical person from the average?"
 SHARE_DESCRIPTION = (

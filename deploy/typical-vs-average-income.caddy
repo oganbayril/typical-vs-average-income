@@ -1,5 +1,6 @@
 # typical-vs-average-income: static site served from /srv/typical-vs-average-income.
-# Install with: add-site typical-vs-average-income /root/typical-vs-average-income.caddy typical-vs-average-income.duckdns.org
+# Install with: add-site typical-vs-average-income /root/typical-vs-average-income.caddy typical-vs-average-income.oganbayril.com
+# DNS: Cloudflare A record, DNS only (not proxied). Until 2026-11-12 the site was on a DuckDNS host.
 # (add-site replaces __DOMAIN__). Caddy gets and renews the TLS certificate itself.
 # Based on vps-infra's templates/static.caddy, plus the frame-ancestors header
 # and the CSV downloads (as in food-housing-spending-share).
