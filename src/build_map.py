@@ -6,6 +6,8 @@ Output:
 - site/snapshot_median_mean_ratio.csv, site/layer_median_mean_ratio.csv
                                 the data behind the map, as downloads
 - site/favicon.svg              small icon (avoids a favicon.ico 404)
+- site/fonts/                   self-hosted Inter and Fraunces (copied from the
+                                portfolio site; not written by this script)
 - site/og-image.png             link-preview image (Open Graph), Europe, latest view
 - images/map_latest.png         static image, world view, light theme (README)
 - images/map_latest_europe.png  static image, Europe view, light theme (README)
@@ -55,6 +57,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from build_snapshot import source_offset
+import plotly_theme
 from country_codes import EUROSTAT_TO_ISO3, ISO3_NAMES, OECD_MEMBERS_ISO3
 from decisions import (
     EUROSTAT_DISCONTINUED,
@@ -75,6 +78,7 @@ IMAGES_DIR = PROJECT_ROOT / "images"
 # DuckDNS to this oganbayril.com subdomain on 2026-11-12).
 SITE_URL = "https://typical-vs-average-income.oganbayril.com/"
 REPO_URL = "https://github.com/oganbayril/typical-vs-average-income"
+PORTFOLIO_URL = "https://oganbayril.com/projects"
 HEADLINE = "How far is the typical person from the average?"
 SHARE_DESCRIPTION = (
     "Median income as a share of mean income in European and OECD countries: "
@@ -142,7 +146,7 @@ LEGEND_LAYOUTS = {
         "layout": {"legend.orientation": "v", "legend.x": 0.01, "legend.y": 0.06,
                    "legend.xanchor": "left", "legend.yanchor": "bottom",
                    "legend.title.text": LEGEND_TITLE, "legend.title.side": "top",
-                   "legend.entrywidthmode": "pixels", "legend.entrywidth": 0},
+                   "legend.entrywidthmode": "pixels", "legend.entrywidth": 0, "legend.font.size": 12},
         "colorbar": {"marker.colorbar.title.text": "The typical person's income, % of the average",
                      "marker.colorbar.len": 0.45},
     },
@@ -151,7 +155,7 @@ LEGEND_LAYOUTS = {
         "layout": {"legend.orientation": "h", "legend.x": 0, "legend.y": 1,
                    "legend.xanchor": "left", "legend.yanchor": "bottom",
                    "legend.title.text": LEGEND_TITLE.replace("<br>", " "), "legend.title.side": "top",
-                   "legend.entrywidthmode": "fraction", "legend.entrywidth": 0.33},
+                   "legend.entrywidthmode": "fraction", "legend.entrywidth": 0.33, "legend.font.size": 12},
         "colorbar": {"marker.colorbar.title.text": "The typical person's income, % of the average",
                      "marker.colorbar.len": 0.45},
     },
@@ -161,13 +165,19 @@ LEGEND_LAYOUTS = {
                    "legend.xanchor": "left", "legend.yanchor": "bottom",
                    "legend.title.text": "<b>Typical income</b> as a % of the average",
                    "legend.title.side": "top",
-                   "legend.entrywidthmode": "fraction", "legend.entrywidth": 0.33},
+                   # 11 px: Inter is wider than the old system font, and at 12 px
+                   # "Tier may differ" no longer fit its column at 390 px.
+                   "legend.entrywidthmode": "fraction", "legend.entrywidth": 0.33, "legend.font.size": 11},
         "colorbar": {"marker.colorbar.title.text": "% of the average income",
                      "marker.colorbar.len": 0.7},
     },
 }
 
-# Colours per theme, in tier order (lowest ratio first). Light: dark -> light,
+# Colours per theme. Page colours (paper, ink, ...) come from the shared
+# oganbayril.com tokens in plotly_theme.py; the DATA colours below (tiers,
+# no_data) are this map's own and were not changed by the restyle.
+#
+# Tiers in tier order (lowest ratio first). Light: dark -> light,
 # so the tier furthest from the average is darkest. Dark: the same hue, light
 # -> dark against the dark surface, so that tier is the brightest. Ordinal
 # ramps validated with the dataviz validator (scripts/validate_palette.js
@@ -176,28 +186,25 @@ THEMES = {
     "light": {
         "tiers": ["#0d366b", "#1c5cab", "#3987e5", "#86b6ef"],
         "no_data": "#c3c2b7",
-        "surface": "#fcfcfb",
-        "land": "#f0efec",
-        "text": "#0b0b0b",
-        "text_2": "#52514e",
-        "control_bg": "#ffffff",
-        "border": "#c3c2b7",
-        "legend_bg": "rgba(252,252,251,0.85)",
-        "accent": "#2a78d6",
     },
     "dark": {
         "tiers": ["#9ec5f4", "#5598e7", "#2a78d6", "#184f95"],
         "no_data": "#898781",
-        "surface": "#1a1a19",
-        "land": "#2c2c2a",
-        "text": "#ffffff",
-        "text_2": "#c3c2b7",
-        "control_bg": "#262624",
-        "border": "#383835",
-        "legend_bg": "rgba(26,26,25,0.85)",
-        "accent": "#3987e5",
     },
 }
+for _mode, _theme in THEMES.items():
+    _tokens = plotly_theme.TOKENS[_mode]
+    _theme.update({
+        "surface": _tokens["paper"],
+        "land": _tokens["wash"],
+        "text": _tokens["ink"],
+        "body": _tokens["body"],
+        "text_2": _tokens["muted"],
+        "control_bg": _tokens["paper"],
+        "border": _tokens["rule"],
+        "legend_bg": _tokens["legend_bg"],
+        "accent": _tokens["accent"],
+    })
 LIGHT = THEMES["light"]
 for _theme in THEMES.values():
     if len(_theme["tiers"]) != N_TIERS:
@@ -235,6 +242,7 @@ CSP_TEMPLATE = (
     "script-src {script_hashes}; "
     "style-src 'unsafe-inline'; "
     "img-src 'self' blob:; "
+    "font-src 'self'; "
     "connect-src https://cdn.plot.ly; "
     "base-uri 'none'; "
     "form-action 'none'"
@@ -522,7 +530,8 @@ def colorbar_entry(zmin, zmax):
             color=[zmin], cmin=zmin, cmax=zmax, colorscale=continuous_scale(LIGHT), showscale=True,
             colorbar=dict(
                 orientation="h", x=0.5, xanchor="center", y=0.02, yanchor="bottom", len=0.45,
-                thickness=12, title=dict(text="The typical person's income, % of the average", side="top"),
+                thickness=12, title=dict(text="The typical person's income, % of the average", side="top",
+                                         font=dict(family=plotly_theme.SERIF)),
                 tickvals=ticks, ticktext=[f"{round(t * 100)}%" for t in ticks],
                 outlinewidth=0, bgcolor=LIGHT["legend_bg"],
             ),
@@ -580,21 +589,22 @@ def build_figure(tables, years):
     for name in frame_names:
         steps.append(dict(label=name, method="animate", args=[[name], animation_args(0)]))
     fig.update_layout(
-        paper_bgcolor=LIGHT["surface"],
-        plot_bgcolor=LIGHT["surface"],
-        font=dict(family='system-ui, -apple-system, "Segoe UI", sans-serif', color=LIGHT["text"]),
-        margin=dict(l=10, r=10, t=10, b=10),
+        # Paper, fonts, hover label, legend look and margins: the shared
+        # oganbayril.com template (plotly_theme.py). The page script swaps in
+        # the dark values from the same module.
+        template=plotly_theme.template("light"),
         dragmode="pan",
         legend=dict(
             title=dict(text=LEGEND_TITLE),
             orientation="v", x=0.01, y=0.06, xanchor="left", yanchor="bottom",
-            bgcolor=LIGHT["legend_bg"], itemclick=False, itemdoubleclick=False,
+            itemclick=False, itemdoubleclick=False,
         ),
-        hoverlabel=dict(bgcolor=LIGHT["control_bg"], font_size=13, align="left"),
         sliders=[dict(
             active=frame_names.index(LATEST),
             currentvalue=dict(prefix="Income year: "),
             pad=dict(t=40, b=10),
+            bgcolor=LIGHT["control_bg"], bordercolor=LIGHT["text_2"], borderwidth=1,
+            activebgcolor=LIGHT["border"], tickcolor=LIGHT["text_2"],
             x=0, len=1, xanchor="left", y=0, yanchor="top",
             steps=steps,
         )],
@@ -669,19 +679,11 @@ def theme_payload():
                 "marker.colorbar.title.font.color": theme["text"],
             },
             "layout": {
-                "paper_bgcolor": theme["surface"],
-                "plot_bgcolor": theme["surface"],
-                "font.color": theme["text"],
-                "geo.bgcolor": theme["surface"],
-                "geo.landcolor": theme["land"],
-                "geo.countrycolor": theme["surface"],
-                "legend.bgcolor": theme["legend_bg"],
-                "legend.font.color": theme["text"],
-                "hoverlabel.bgcolor": theme["control_bg"],
-                "hoverlabel.font.color": theme["text"],
-                "hoverlabel.bordercolor": theme["border"],
+                **plotly_theme.theme_relayout(mode),
                 "sliders[0].bgcolor": theme["control_bg"],
-                "sliders[0].bordercolor": theme["border"],
+                "sliders[0].bordercolor": theme["text_2"],
+                "sliders[0].activebgcolor": theme["border"],
+                "sliders[0].tickcolor": theme["text_2"],
                 "sliders[0].font.color": theme["text"],
                 "sliders[0].currentvalue.font.color": theme["text"],
             },
@@ -1194,6 +1196,11 @@ PAGE_SCRIPT = """(function () {
     applyTheme(storedChoice());
     fitLegend();
     markPreset();
+    // Plotly sizes the legend and slider from the font on screen when it
+    // draws. If the web fonts (Inter, Fraunces) arrive later, measure again.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { Plotly.Plots.resize(map); });
+    }
   };
   if (window.mapDrawn) { window.initMap(); }
 })();"""
@@ -1317,40 +1324,52 @@ def page_html(fig, tables, years, frame_names, snapshot, og_version):
 <title>Typical vs Average Income</title>
 {share_tags(og_version)}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+{plotly_theme.preload_links()}
 <script>{EARLY_THEME_SCRIPT}</script>
 <style>
-  :root {{ --surface: {light['surface']}; --text: {light['text']}; --text-2: {light['text_2']};
-          --border: {light['border']}; --control: {light['control_bg']}; --accent: {light['accent']};
-          color-scheme: light; }}
+  {plotly_theme.css_rules()}
+  /* oganbayril.com tokens (plotly_theme.TOKENS). --text / --text-2 / --surface
+     are the names the rest of this page uses. */
+  :root {{ --surface: {light['surface']}; --text: {light['text']}; --body: {light['body']};
+          --text-2: {light['text_2']}; --border: {light['border']}; --control: {light['control_bg']};
+          --accent: {light['accent']}; color-scheme: light; }}
   @media (prefers-color-scheme: dark) {{
     :root:not([data-theme="light"]) {{ --surface: {dark['surface']}; --text: {dark['text']};
-          --text-2: {dark['text_2']}; --border: {dark['border']}; --control: {dark['control_bg']};
-          --accent: {dark['accent']}; color-scheme: dark; }}
+          --body: {dark['body']}; --text-2: {dark['text_2']}; --border: {dark['border']};
+          --control: {dark['control_bg']}; --accent: {dark['accent']}; color-scheme: dark; }}
   }}
   :root[data-theme="dark"] {{ --surface: {dark['surface']}; --text: {dark['text']};
-          --text-2: {dark['text_2']}; --border: {dark['border']}; --control: {dark['control_bg']};
-          --accent: {dark['accent']}; color-scheme: dark; }}
-  body {{ margin: 0; background: var(--surface); color: var(--text);
-         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }}
-  main {{ max-width: 1100px; margin: 0 auto; padding: 16px; }}
+          --body: {dark['body']}; --text-2: {dark['text_2']}; --border: {dark['border']};
+          --control: {dark['control_bg']}; --accent: {dark['accent']}; color-scheme: dark; }}
+  body {{ margin: 0; background: var(--surface); color: var(--body);
+         font: 400 1rem/1.6 {plotly_theme.SANS}; }}
+  main {{ max-width: 1100px; margin: 0 auto; padding: 20px 16px 8px; }}
   header {{ display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start;
-           justify-content: space-between; }}
-  h1 {{ font-size: 1.5rem; margin: 0.25rem 0; flex: 1 1 20rem; }}
-  .lede, .caption {{ color: var(--text-2); margin: 0 0 0.75rem; }}
-  .caption {{ font-size: 0.9rem; }}
-  .map-frame {{ height: {MAP_HEIGHT_CSS}; }}
+           justify-content: space-between; border-bottom: 1px solid var(--text);
+           padding-bottom: 12px; margin-bottom: 12px; }}
+  h1 {{ font: 400 clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)/1.1 {plotly_theme.SERIF};
+        letter-spacing: -.02em; color: var(--text); margin: 0.25rem 0; flex: 1 1 20rem; }}
+  strong {{ color: var(--text); font-weight: 600; }}
+  .lede, .caption {{ margin: 0 0 0.75rem; }}
+  .lede {{ color: var(--body); }}
+  .caption {{ font-size: 0.9rem; color: var(--text-2); }}
+  .map-frame {{ height: {MAP_HEIGHT_CSS}; border-block: 1px solid var(--border); }}
   .map-frame > div, .map-frame .plotly-graph-div {{ height: 100%; }}
   .map-frame {{ touch-action: pan-y; }}
   .map-frame.zoomed {{ touch-action: none; }}
   .map-frame.zoomed .geo {{ cursor: grab; }}
   .hatch-defs {{ position: absolute; width: 0; height: 0; }}
-  .segmented {{ display: inline-flex; border: 1px solid var(--border); border-radius: 6px;
-               overflow: hidden; }}
-  .segmented button {{ font: inherit; font-size: 0.85rem; padding: 4px 10px; border: 0;
-                      background: var(--control); color: var(--text); cursor: pointer; }}
-  .segmented button + button {{ border-left: 1px solid var(--border); }}
-  .segmented button[aria-pressed="true"] {{ background: var(--accent); color: #ffffff; }}
-  .segmented button:focus-visible {{ outline: 2px solid var(--accent); outline-offset: -2px; }}
+  /* Buttons as on oganbayril.com: 1px ink outline, square corners; the
+     chosen one (aria-pressed) is the primary style, ink with paper text. */
+  .segmented {{ display: inline-flex; border: 1px solid var(--text); }}
+  .segmented button {{ font: 500 0.875rem/1.2 {plotly_theme.SANS}; min-height: 44px; min-width: 44px;
+                      padding: 0 14px; border: 0; border-radius: 0; background: transparent;
+                      color: var(--text); cursor: pointer; }}
+  .segmented button + button {{ border-left: 1px solid var(--text); }}
+  .segmented button:hover {{ background: var(--border); }}
+  .segmented button[aria-pressed="true"] {{ background: var(--text); color: var(--surface); }}
+  .segmented button:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px;
+                                    position: relative; z-index: 1; }}
   .map-tools {{ display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
                margin: 0.25rem 0; }}
   .key {{ display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.85rem; color: var(--text-2);
@@ -1358,10 +1377,18 @@ def page_html(fig, tables, years, frame_names, snapshot, og_version):
   .key span {{ display: inline-flex; align-items: center; gap: 6px; }}
   .key svg {{ color: var(--text); flex: none; }}
   .year-note {{ min-height: 1.4em; font-size: 0.9rem; color: var(--text-2); margin: 0; flex: 1 1 16rem; }}
-  h2 {{ font-size: 1rem; margin: 1.25rem 0 0.25rem; }}
-  ul {{ color: var(--text-2); font-size: 0.9rem; padding-left: 1.2rem; }}
-  li {{ margin: 0.2rem 0; }}
-  a {{ color: inherit; }}
+  h2 {{ font: 600 1.5rem/1.2 {plotly_theme.SERIF}; letter-spacing: -.01em; color: var(--text);
+        margin: 2rem 0 0.5rem; }}
+  ul {{ color: var(--body); font-size: 0.9375rem; padding-left: 1.2rem; }}
+  li {{ margin: 0.35rem 0; }}
+  a {{ color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }}
+  a:hover {{ text-decoration-thickness: 2px; }}
+  a:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 3px; }}
+  .site-link {{ max-width: 1100px; margin: 1.5rem auto 0; padding: 0 16px; }}
+  .site-link p {{ border-top: 1px solid var(--border); margin: 0; font-size: 0.875rem;
+                 color: var(--text-2); }}
+  .site-link a {{ display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); }}
+  .site-link a:hover {{ color: var(--accent); }}
 </style>
 </head>
 <body>
@@ -1441,6 +1468,9 @@ X% of the average income" means the median is X% of the mean. Tiers: {tier_text}
       <a href="{REPO_URL}" data-source-link>Source code</a> (method and data decisions included).</li>
 </ul>
 </main>
+<footer class="site-link">
+<p><a href="{PORTFOLIO_URL}">Part of oganbayril.com</a></p>
+</footer>
 <script>{page_script(tables, years, frame_names, snapshot)}</script>
 </body>
 </html>
@@ -1519,11 +1549,11 @@ def save_og_image(fig, path):
             dict(text=f"<b>{HEADLINE.replace(' from', '<br>from')}</b>",
                  x=0.03, y=1 + (top - 18) / plot_height, xref="paper", yref="paper",
                  yanchor="top", xanchor="left", align="left", showarrow=False,
-                 font=dict(size=52, color=LIGHT["text"])),
+                 font=dict(family=plotly_theme.SERIF, size=52, color=LIGHT["text"])),
         ],
         legend=dict(
             title=dict(text="<b>Latest</b>: the typical person's income<br>as a % of the average",
-                       side="top", font=dict(size=22, color=LIGHT["text"])),
+                       side="top", font=dict(family=plotly_theme.SERIF, size=22, color=LIGHT["text"])),
             orientation="v", x=0.01, y=0.03, xanchor="left", yanchor="bottom",
             font=dict(size=22, color=LIGHT["text"]), bgcolor=LIGHT["legend_bg"],
             entrywidthmode="pixels", entrywidth=0, itemsizing="constant",
