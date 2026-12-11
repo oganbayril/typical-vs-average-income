@@ -149,6 +149,25 @@ Full source checks: [DATA_NOTES.md](DATA_NOTES.md).
 
 ## Map notes
 
+### Colours
+
+- **One blue ramp, stronger = more.** The map measures how far the typical
+  person is from the average. The stronger the blue, the further away: darkest
+  on the light theme, lightest on the dark theme. So countries below 73% of the
+  average have the strongest blue. Tiers and the Continuous view use the same
+  blues.
+- **Grey** is a country in scope with no data. **Plain land** is outside the
+  project's scope.
+- **Hatching** marks an OECD value (a different method from Eurostat's).
+- **An open circle** marks an OECD value close enough to a tier line that its
+  tier could differ under Eurostat's method.
+- **A dashed outline** (Latest view) marks older data: income year 2022 or
+  earlier.
+- Every tier colour and the grey have at least 3:1 contrast against the land
+  and the page in both themes. Neighbouring tiers stay distinguishable under
+  simulated protanopia, deuteranopia and tritanopia. The colours are in
+  [src/data_palette.py](src/data_palette.py).
+
 ### Why mixing income years in the Latest view is acceptable
 
 The Latest view shows each country's most recent value, so income years range

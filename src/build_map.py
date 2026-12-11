@@ -22,8 +22,9 @@ zoom/pan limits, CSP and exports). What is different here:
   OECD value appears only in "Latest" (see build_snapshot.py).
 - Tiers come from decisions.TIER_BOUNDARIES (one more tier than boundaries).
   They are ordered, so one hue in light-to-dark steps; the tier furthest
-  from the average (lowest ratio) is the most prominent in both themes. Both
-  4-step ramps passed the dataviz palette validator (--ordinal, light and dark).
+  from the average (lowest ratio) is the most prominent in both themes. All
+  colours come from data_palette.py (3:1 against land and page, checked for
+  colour blindness).
 - OECD values are HATCHED. Plotly choropleths cannot draw patterns (their
   marker has only line and opacity), so OECD countries get their own traces
   and the page script fills those paths with an SVG pattern after every
@@ -57,6 +58,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from build_snapshot import source_offset
+import data_palette
 import plotly_theme
 from country_codes import EUROSTAT_TO_ISO3, ISO3_NAMES, OECD_MEMBERS_ISO3
 from decisions import (
@@ -173,30 +175,21 @@ LEGEND_LAYOUTS = {
     },
 }
 
-# Colours per theme. Page colours (paper, ink, ...) come from the shared
-# oganbayril.com tokens in plotly_theme.py; the DATA colours below (tiers,
-# no_data) are this map's own and were not changed by the restyle.
+# Colours per theme, all from data_palette.py (shared across projects).
 #
-# Tiers in tier order (lowest ratio first). Light: dark -> light,
-# so the tier furthest from the average is darkest. Dark: the same hue, light
-# -> dark against the dark surface, so that tier is the brightest. Ordinal
-# ramps validated with the dataviz validator (scripts/validate_palette.js
-# --ordinal; light end 2.06:1 / 2.15:1 against the surface).
-THEMES = {
-    "light": {
-        "tiers": ["#0d366b", "#1c5cab", "#3987e5", "#86b6ef"],
-        "no_data": "#c3c2b7",
-    },
-    "dark": {
-        "tiers": ["#9ec5f4", "#5598e7", "#2a78d6", "#184f95"],
-        "no_data": "#898781",
-    },
-}
-for _mode, _theme in THEMES.items():
-    _tokens = plotly_theme.TOKENS[_mode]
-    _theme.update({
+# Tiers in tier order (lowest ratio first). The map measures how far the
+# typical person is from the average, so the lowest ratio is the MOST of it
+# and gets the strongest colour: darkest on light, lightest on dark.
+# sequential() runs least -> most, hence the reversal. Every tier is at least
+# 3:1 against the land and the page in both themes (data_palette.check()).
+THEMES = {}
+for _mode in data_palette.THEMES:
+    _tokens = data_palette.TOKENS[_mode]
+    THEMES[_mode] = {
+        "tiers": data_palette.sequential(_mode, N_TIERS)[::-1],
+        "no_data": data_palette.no_data(_mode),
         "surface": _tokens["paper"],
-        "land": _tokens["wash"],
+        "land": data_palette.land(_mode),
         "text": _tokens["ink"],
         "body": _tokens["body"],
         "text_2": _tokens["muted"],
@@ -204,7 +197,7 @@ for _mode, _theme in THEMES.items():
         "border": _tokens["rule"],
         "legend_bg": _tokens["legend_bg"],
         "accent": _tokens["accent"],
-    })
+    }
 LIGHT = THEMES["light"]
 for _theme in THEMES.values():
     if len(_theme["tiers"]) != N_TIERS:
@@ -248,12 +241,14 @@ CSP_TEMPLATE = (
     "form-action 'none'"
 )
 
+_ICON_FILL = data_palette.sequential("light", 4)[2]
+_ICON_BARS = data_palette.TOKENS["light"]["paper"]
 FAVICON_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
-    '<rect width="16" height="16" rx="3" fill="#1c5cab"/>'
-    '<rect x="3" y="9" width="3" height="4" fill="#cde2fb"/>'
-    '<rect x="7" y="6" width="3" height="7" fill="#cde2fb"/>'
-    '<rect x="11" y="3" width="2" height="10" fill="#cde2fb"/>'
+    f'<rect width="16" height="16" rx="3" fill="{_ICON_FILL}"/>'
+    f'<rect x="3" y="9" width="3" height="4" fill="{_ICON_BARS}"/>'
+    f'<rect x="7" y="6" width="3" height="7" fill="{_ICON_BARS}"/>'
+    f'<rect x="11" y="3" width="2" height="10" fill="{_ICON_BARS}"/>'
     "</svg>\n"
 )
 

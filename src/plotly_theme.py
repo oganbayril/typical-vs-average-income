@@ -3,9 +3,8 @@
 One place for page colours, fonts and the Plotly layout template, so every
 chart in this project looks like the portfolio site (oganbayril.com).
 
-What is here is STYLE only: paper, ink, fonts, hover labels, legend,
-margins. Data colours (the tier ramps, the no-data grey) stay in
-build_map.py, because they encode meaning and are validated separately.
+What is here is STYLE only: fonts, hover labels, legend, margins. All
+colours (page tokens and data colours) come from data_palette.py.
 
 Fonts: the page self-hosts Inter (text) and Fraunces (titles) from
 site/fonts/ (see fonts.css_rules). Static PNG exports (kaleido) only see
@@ -14,29 +13,11 @@ fonts installed on the machine, so they fall back to Arial / Georgia.
 
 import plotly.graph_objects as go
 
-# Design tokens, the same values as the portfolio site's CSS.
-TOKENS = {
-    "light": {
-        "paper": "#f6f1e7",
-        "wash": "#ede6d7",       # a step darker than paper: land outside the data
-        "ink": "#1b1a17",
-        "body": "#33302a",
-        "muted": "#4a463e",
-        "rule": "#d9d0bd",       # soft rule
-        "accent": "#9c2f17",
-        "legend_bg": "rgba(246,241,231,0.85)",   # paper, slightly see-through
-    },
-    "dark": {
-        "paper": "#16140f",
-        "wash": "#201d17",
-        "ink": "#f1ebde",
-        "body": "#d6cfbe",
-        "muted": "#b9b19f",
-        "rule": "#3a352b",
-        "accent": "#e8805a",
-        "legend_bg": "rgba(22,20,15,0.85)",
-    },
-}
+import data_palette
+
+# Page tokens and data colours live in data_palette.py (one source for
+# charts and page).
+TOKENS = data_palette.TOKENS
 
 # Font stacks. "... Fallback" are metric-matched system fonts (declared in
 # the page CSS), so Plotly's text measurements barely change when the web
@@ -61,7 +42,7 @@ def template(mode="light"):
         legend=dict(bgcolor=t["legend_bg"], borderwidth=0,
                     font=dict(family=SANS, color=t["ink"]),
                     title=dict(font=dict(family=SERIF, color=t["ink"]))),
-        geo=dict(bgcolor=t["paper"], landcolor=t["wash"], countrycolor=t["paper"]),
+        geo=dict(bgcolor=t["paper"], landcolor=data_palette.land(mode), countrycolor=t["paper"]),
     ))
 
 
@@ -74,7 +55,7 @@ def theme_relayout(mode):
         "plot_bgcolor": t["paper"],
         "font.color": t["ink"],
         "geo.bgcolor": t["paper"],
-        "geo.landcolor": t["wash"],
+        "geo.landcolor": data_palette.land(mode),
         "geo.countrycolor": t["paper"],
         "legend.bgcolor": t["legend_bg"],
         "legend.font.color": t["ink"],
