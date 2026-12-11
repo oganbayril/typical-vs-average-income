@@ -39,7 +39,7 @@ zoom/pan limits, CSP and exports). What is different here:
   Serbia, so Kosovo rows never reach the map and Serbia's hover says so.
 
 Trace layout (frames update the data traces only, never colours or layout):
-  [tier traces, Eurostat] [tier traces, OECD] [no data] [uncertain markers]
+  [tier traces, Eurostat] [tier traces, OECD] [no data] [marker rings] [uncertain markers]
   [permanent legend entries: tiers, no data, uncertain marker]
 
 Run from the project root, after src/build_snapshot.py:
@@ -137,8 +137,9 @@ LEGEND_TITLE = "<b>The typical person's income</b><br>as a % of the average (med
 SOLID = list(range(0, N_TIERS))
 HATCHED = list(range(N_TIERS, 2 * N_TIERS))
 NO_DATA_TRACE = 2 * N_TIERS
-MARKER_TRACE = NO_DATA_TRACE + 1
-DATA_TRACES = SOLID + HATCHED + [NO_DATA_TRACE, MARKER_TRACE]
+RING_TRACE = NO_DATA_TRACE + 1     # paper-coloured ring under each uncertain marker
+MARKER_TRACE = RING_TRACE + 1
+DATA_TRACES = SOLID + HATCHED + [NO_DATA_TRACE, RING_TRACE, MARKER_TRACE]
 LEGEND_TRACES = list(range(MARKER_TRACE + 1, MARKER_TRACE + 1 + N_TIERS + 2))
 COLORBAR_TRACE = LEGEND_TRACES[-1] + 1
 
@@ -202,6 +203,13 @@ LIGHT = THEMES["light"]
 for _theme in THEMES.values():
     if len(_theme["tiers"]) != N_TIERS:
         raise ValueError(f"{N_TIERS} tiers need {N_TIERS} colours per theme (TIER_BOUNDARIES changed?)")
+
+# "Tier may differ" circles: an ink ring, on top of a wider ring in the page
+# colour. Ink alone is only 1.3:1 against the strongest tier (in both themes);
+# the paper ring separates it from any fill (12:1 against the strongest tier).
+MARKER_SIZE = 11
+MARKER_WIDTH = 2
+RING_WIDTH = 5     # 1.5 px of paper on each side of the ink line
 
 # Hatching for OECD values: lines in the surface colour at 45 degrees over the
 # tier colour, so it reads in every tier and both themes.
@@ -465,6 +473,10 @@ def frame_traces(table):
         ))
     marked = table[table["uncertain"]]
     traces.append(go.Scattergeo(
+        name="tier uncertain ring",
+        locations=list(marked["iso3"]),
+    ))
+    traces.append(go.Scattergeo(
         name="tier uncertain",
         locations=list(marked["iso3"]),
         customdata=[[text] for text in marked["hover"]],
@@ -539,7 +551,7 @@ def build_figure(tables, years):
     zmin, zmax = value_range(tables)
 
     data = []
-    for trace, color in zip(frame_traces(tables[LATEST]), trace_colors(LIGHT) + [None]):
+    for trace, color in zip(frame_traces(tables[LATEST]), trace_colors(LIGHT) + [None, None]):
         if isinstance(trace, go.Choropleth):
             trace.update(
                 colorscale=[[0, color], [1, color]], zmin=zmin, zmax=zmax,
@@ -547,16 +559,24 @@ def build_figure(tables, years):
                 hovertemplate="%{customdata[0]}<extra></extra>",
                 marker_line_color=LIGHT["surface"], marker_line_width=0.6,
             )
+        elif trace.name == "tier uncertain ring":
+            trace.update(
+                locationmode="ISO-3", mode="markers", showlegend=False, hoverinfo="skip",
+                marker=dict(symbol="circle-open", size=MARKER_SIZE, color=LIGHT["surface"],
+                            line=dict(width=RING_WIDTH)),
+            )
         else:
             trace.update(
                 locationmode="ISO-3", mode="markers", showlegend=False,
-                marker=dict(symbol="circle-open", size=11, color=LIGHT["text"], line=dict(width=2)),
+                marker=dict(symbol="circle-open", size=MARKER_SIZE, color=LIGHT["text"],
+                            line=dict(width=MARKER_WIDTH)),
                 hovertemplate="%{customdata[0]}<extra></extra>",
             )
         data.append(trace)
     for name, color in zip(TIER_NAMES + [NO_DATA], LIGHT["tiers"] + [LIGHT["no_data"]]):
         data.append(legend_entry(name, color))
-    data.append(legend_entry(UNCERTAIN_NAME, LIGHT["text"], symbol="circle-open", size=11, line_width=2))
+    data.append(legend_entry(UNCERTAIN_NAME, LIGHT["text"], symbol="circle-open", size=MARKER_SIZE,
+                             line_width=MARKER_WIDTH))
     data.append(colorbar_entry(zmin, zmax))
 
     frames = []
@@ -624,8 +644,9 @@ def check_frames(fig, frame_names, tables):
         if frame.layout and frame.layout.to_plotly_json():
             raise ValueError(f"Frame {frame.name} carries layout, which would override the view")
         drawn = []
-        for trace in frame.data[:-1]:
-            drawn += list(trace.locations)
+        for trace in frame.data:
+            if trace.type == "choropleth":
+                drawn += list(trace.locations)
         if len(drawn) != len(set(drawn)) or set(drawn) != SCOPE:
             raise ValueError(f"Frame {frame.name}: countries missing or drawn twice")
     for index in LEGEND_TRACES:
@@ -665,6 +686,7 @@ def theme_payload():
             "legendColors": theme["tiers"] + [theme["no_data"], theme["text"]],
             "border": theme["surface"],
             "marker": theme["text"],
+            "ring": theme["surface"],
             "hatchLine": theme["surface"],
             "olderLine": theme["text_2"],
             "colorbar": {
@@ -853,6 +875,7 @@ PAGE_SCRIPT = """(function () {
     currentTheme = theme;
     // Frames carry no colours, so these changes hold for every year.
     Plotly.restyle(map, { "marker.color": theme.marker }, [T.marker]);
+    Plotly.restyle(map, { "marker.color": theme.ring }, [T.ring]);
     Plotly.restyle(map, { "marker.color": theme.legendColors, "marker.line.color": theme.legendColors }, T.legend);
     Plotly.relayout(map, theme.layout);
     applyColors();
@@ -1233,6 +1256,7 @@ def page_script(tables, years, frame_names, snapshot):
         "choropleths": SOLID + HATCHED + [NO_DATA_TRACE],
         "noData": NO_DATA_TRACE,
         "marker": MARKER_TRACE,
+        "ring": RING_TRACE,
         "legend": LEGEND_TRACES,
         "tierCount": N_TIERS,
         "colorbar": COLORBAR_TRACE,

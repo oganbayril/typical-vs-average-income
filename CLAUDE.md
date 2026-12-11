@@ -65,6 +65,10 @@ Known gotcha: Eurostat uses `EL`/`UK`, ISO uses `GR`/`GB`; WID uses `GR`,
   `/root/vps-infra` (not on the server PATH), template `deploy/typical-vs-average-income.caddy`).
   deploy/PLAN.md is local only (`.git/info/exclude`). Server records: vps-infra inventory/runbook.
   To update: rebuild, browser-test, scp the changed `site/` files, sha256 compare; no reload.
+- [x] 2026-12-11: restyled to match oganbayril.com (`src/plotly_theme.py`, self-hosted
+  Inter/Fraunces in `site/fonts/`, `font-src 'self'`); all colours from `src/data_palette.py`
+  (shared across portfolio repos, copy it unchanged; every tier and no-data >= 3:1 against land
+  and page, `check()`); paper ring under the "tier may differ" circles. Deployed the same day.
 
 Pipeline: `load_eurostat.py` -> `load_oecd.py` -> `build_headline.py` ->
 `check_robustness.py` -> `build_snapshot.py` -> `report_coverage.py` ->
