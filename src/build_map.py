@@ -1098,6 +1098,9 @@ PAGE_SCRIPT = """(function () {
   var settling = false;
   function enforceLimits() {
     var sp = subplot(), p = sp.projection;
+    // A late font-load redraw (phone layout) emits plotly_relayout while the
+    // map is being rebuilt and has no projection yet: nothing to limit then.
+    if (!p) { return; }
     var before = [p.scale(), p.translate()[0], p.translate()[1]].concat(p.rotate());
     limitView(sp);
     var after = [p.scale(), p.translate()[0], p.translate()[1]].concat(p.rotate());
