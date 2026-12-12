@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j39PQcJx+j12oyt/4UvjDUUbdBEyfvpHEm9pwd3lixI=' 'sha256-tNzOJ4epn8JZXET29Rotbx7N5v6tT2OrAC1BSHJsEzE=' 'sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=' 'sha256-2cFKvLx9kGU1ugOuOkVouq9sxTo5B73DV3Yn7IVuiNE=' 'sha256-l8xKtRrBTLZfOST1otT2H1kGHJrFW79nONM0+tE4cKc='; style-src 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src https://cdn.plot.ly; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j39PQcJx+j12oyt/4UvjDUUbdBEyfvpHEm9pwd3lixI=' 'sha256-tNzOJ4epn8JZXET29Rotbx7N5v6tT2OrAC1BSHJsEzE=' 'sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=' 'sha256-2cFKvLx9kGU1ugOuOkVouq9sxTo5B73DV3Yn7IVuiNE=' 'sha256-DLmxQsClR5m7yWv/lyHv/3j5K0VYHgK/OPFHoQWNjDE='; style-src 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src https://cdn.plot.ly; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typical vs Average Income</title>
@@ -4147,8 +4147,10 @@ return Plotly;
   var settling = false;
   function enforceLimits() {
     var sp = subplot(), p = sp.projection;
-    // A late font-load redraw (phone layout) emits plotly_relayout while the
-    // map is being rebuilt and has no projection yet: nothing to limit then.
+    // While the map is still being drawn, the subplot has no projection yet.
+    // Plotly's own "responsive" resize can emit plotly_relayout in that
+    // moment (seen on first visits at phone widths in Edge, when a window
+    // resize lands during the first draw): nothing to limit then.
     if (!p) { return; }
     var before = [p.scale(), p.translate()[0], p.translate()[1]].concat(p.rotate());
     limitView(sp);

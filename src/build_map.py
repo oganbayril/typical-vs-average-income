@@ -1098,8 +1098,10 @@ PAGE_SCRIPT = """(function () {
   var settling = false;
   function enforceLimits() {
     var sp = subplot(), p = sp.projection;
-    // A late font-load redraw (phone layout) emits plotly_relayout while the
-    // map is being rebuilt and has no projection yet: nothing to limit then.
+    // While the map is still being drawn, the subplot has no projection yet.
+    // Plotly's own "responsive" resize can emit plotly_relayout in that
+    // moment (seen on first visits at phone widths in Edge, when a window
+    // resize lands during the first draw): nothing to limit then.
     if (!p) { return; }
     var before = [p.scale(), p.translate()[0], p.translate()[1]].concat(p.rotate());
     limitView(sp);
