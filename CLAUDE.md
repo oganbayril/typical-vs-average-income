@@ -67,7 +67,7 @@ Known gotcha: Eurostat uses `EL`/`UK`, ISO uses `GR`/`GB`; WID uses `GR`,
   `/srv/typical-vs-average-income`, Caddy file via vps-infra `add-site` run from
   `/root/vps-infra` (not on the server PATH), template `deploy/typical-vs-average-income.caddy`).
   deploy/PLAN.md is local only (`.git/info/exclude`). Server records: vps-infra inventory/runbook.
-  To update: rebuild, browser-test, scp the changed `site/` files, sha256 compare; no reload.
+  To update: rebuild, `uv run pytest`, `bash deploy/upload.sh` (see the last entry); no reload.
 - [x] 2026-12-11: restyled to match oganbayril.com (`src/plotly_theme.py`, self-hosted
   Inter/Fraunces in `site/fonts/`, `font-src 'self'`); all colours from `src/data_palette.py`
   (shared across portfolio repos, copy it unchanged; every tier and no-data >= 3:1 against land
@@ -78,6 +78,9 @@ Known gotcha: Eurostat uses `EL`/`UK`, ISO uses `GR`/`GB`; WID uses `GR`,
   52 tests in `tests/` (rules, data, built page in a browser); JS/CSS moved to `src/page/`;
   latest values as an HTML table; Plotly's geo bundle (`src/page/plotly-geo.min.js`, must match
   Python's plotly version, the build checks it).
+- [x] 2026-12-23: uploads use the limited `typical-vs-average` account, never root:
+  `bash deploy/upload.sh` (`--check` only lists differences). Set up once with
+  `deploy/setup_upload_account.sh`; same scripts as food-housing-spending-share.
 
 Pipeline: `load_eurostat.py` -> `load_oecd.py` -> `build_headline.py` ->
 `check_robustness.py` -> `build_snapshot.py` -> `report_coverage.py` ->
