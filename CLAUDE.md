@@ -72,6 +72,12 @@ Known gotcha: Eurostat uses `EL`/`UK`, ISO uses `GR`/`GB`; WID uses `GR`,
   Inter/Fraunces in `site/fonts/`, `font-src 'self'`); all colours from `src/data_palette.py`
   (shared across portfolio repos, copy it unchanged; every tier and no-data >= 3:1 against land
   and page, `check()`); paper ring under the "tier may differ" circles. Deployed the same day.
+- [x] 2026-12-23: code review and follow-ups, all deployed. Four map bugs fixed; map outlines
+  self-hosted (`site/topo/`, no third-party requests left); pipeline guards
+  (`decisions.OECD_EXTENSION`, `OECD_EXCLUDED_YEARS`); OECD data refresh (DATA_NOTES section 8);
+  52 tests in `tests/` (rules, data, built page in a browser); JS/CSS moved to `src/page/`;
+  latest values as an HTML table; Plotly's geo bundle (`src/page/plotly-geo.min.js`, must match
+  Python's plotly version, the build checks it).
 
 Pipeline: `load_eurostat.py` -> `load_oecd.py` -> `build_headline.py` ->
 `check_robustness.py` -> `build_snapshot.py` -> `report_coverage.py` ->
