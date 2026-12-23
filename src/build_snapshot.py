@@ -78,7 +78,9 @@ def mark_tier_uncertain(snapshot):
     snapshot = snapshot.copy()
     near_boundary = pd.Series(False, index=snapshot.index)
     for boundary in TIER_BOUNDARIES:
-        near_boundary = near_boundary | ((snapshot["value"] - boundary).abs() <= SOURCE_UNCERTAINTY)
+        # Rounded so that a value exactly 0.03 away counts (same as build_map.near_boundary).
+        distance = (snapshot["value"] - boundary).abs().round(4)
+        near_boundary = near_boundary | (distance <= SOURCE_UNCERTAINTY)
     snapshot["tier_uncertain"] = near_boundary & (snapshot["source"] == SOURCE_OECD)
 
     for index in snapshot.index[snapshot["tier_uncertain"]]:

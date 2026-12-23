@@ -1,13 +1,16 @@
 """Build the map page: the median/mean income ratio by country, in tiers.
 
 Output:
-- site/index.html               standalone page (Plotly included; the map outlines
-                                are loaded from Plotly's CDN, so it needs internet)
+- site/index.html               the page (Plotly included; the map outlines are loaded
+                                from site/topo/, so view it through a web server,
+                                e.g. `uv run python -m http.server -d site`)
 - site/snapshot_median_mean_ratio.csv, site/layer_median_mean_ratio.csv
                                 the data behind the map, as downloads
 - site/favicon.svg              small icon (avoids a favicon.ico 404)
 - site/fonts/                   self-hosted Inter and Fraunces (copied from the
                                 portfolio site; not written by this script)
+- site/topo/                    self-hosted map outlines (copied from
+                                https://cdn.plot.ly/un/; not written by this script)
 - site/og-image.png             link-preview image (Open Graph), Europe, latest view
 - images/map_latest.png         static image, world view, light theme (README)
 - images/map_latest_europe.png  static image, Europe view, light theme (README)
@@ -110,6 +113,9 @@ OLDER_AFTER_YEARS = 1
 # Natural Earth resolution of the base map (50 = 1:50m, 110 = 1:110m). 110 was
 # tried on 2026-10-21: see DATA_NOTES.md M1.
 RESOLUTION = 50
+# The outlines are self-hosted: the CDN's file has no version in its address, so
+# it can change under the live page, and the map is blank if the CDN is down.
+TOPO_FOLDER = "topo"
 
 # --- tiers -----------------------------------------------------------------------
 
@@ -231,6 +237,7 @@ PAN_MARGINS = {"x_fraction": 0.12, "x_cap_lon": 20, "y_fraction": 0.08, "y_cap_l
 PLOTLY_CONFIG = {
     "displaylogo": False,
     "scrollZoom": True,
+    "topojsonURL": f"{TOPO_FOLDER}/",
     "responsive": True,
     "modeBarButtonsToRemove": [
         "sendChartToCloud", "select2d", "lasso2d", "pan2d",
@@ -244,7 +251,7 @@ CSP_TEMPLATE = (
     "style-src 'unsafe-inline'; "
     "img-src 'self' blob:; "
     "font-src 'self'; "
-    "connect-src https://cdn.plot.ly; "
+    "connect-src 'self'; "
     "base-uri 'none'; "
     "form-action 'none'"
 )
@@ -289,7 +296,9 @@ def tier_index(value):
 
 def near_boundary(value):
     """Within SOURCE_UNCERTAINTY of any tier boundary (same rule as build_snapshot.py)."""
-    return any(abs(value - boundary) <= SOURCE_UNCERTAINTY for boundary in TIER_BOUNDARIES)
+    # Rounded to the data's 4 decimals: 0.90 - 0.87 is 0.030000000000000027 in
+    # floating point, which would miss a value exactly 0.03 away.
+    return any(round(abs(value - boundary), 4) <= SOURCE_UNCERTAINTY for boundary in TIER_BOUNDARIES)
 
 
 def wrap(text, width=62):
@@ -300,11 +309,15 @@ def wrap(text, width=62):
 def value_hover(row, name, uncertain, older):
     """Hover text for a country with a value, as HTML lines."""
     percent = round(row["value"] * 100)
+    share = f"{percent}%"
+    if tier_index(percent / 100) != tier_index(row["value"]):
+        # E.g. 0.8995 rounds to 90% but is in the tier below 90%.
+        share = f"just under {percent}%"
     lines = [f"<b>{name}</b>, income year {int(row['income_year'])}"]
     if older:
         lines.append(f"Older data: income year {int(row['income_year'])}")
     lines += [
-        f"The typical person has {percent}% of the average income",
+        f"The typical person has {share} of the average income",
         f"Tier: {TIER_NAMES[tier_index(row['value'])]}",
         f"Median ÷ mean income: {row['value']:.3f}",
     ]
@@ -1016,7 +1029,8 @@ PAGE_SCRIPT = """(function () {
     map.addEventListener(type, function (event) { if (onMapArea(event)) { event.stopPropagation(); } }, true);
   });
   map.addEventListener("pointerdown", function (event) {
-    if (!onMapArea(event)) { return; }
+    // Main button only (touch and pen report 0 too).
+    if (!onMapArea(event) || event.button !== 0) { return; }
     event.stopPropagation();
     pointers[event.pointerId] = { x: event.clientX, y: event.clientY };
     var list = pointerList();
@@ -1031,6 +1045,8 @@ PAGE_SCRIPT = """(function () {
   window.addEventListener("pointermove", function (event) {
     var previous = pointers[event.pointerId];
     if (!previous) { return; }
+    // The release can get lost (e.g. to a menu): stop dragging once no button is held.
+    if (event.pointerType === "mouse" && event.buttons === 0) { endPointer(event); return; }
     var current = { x: event.clientX, y: event.clientY };
     pointers[event.pointerId] = current;
     var list = pointerList(), sp = subplot();
@@ -1588,7 +1604,15 @@ def save_og_image(fig, path):
     static.write_image(path, width=width, height=height, scale=OG_SCALE)
 
 
+def check_topo_file():
+    """The outlines the page will ask for must be in site/topo/."""
+    path = SITE_DIR / TOPO_FOLDER / f"world_{RESOLUTION}m.json"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: download it from https://cdn.plot.ly/un/{path.name}")
+
+
 def main():
+    check_topo_file()
     tables, years, snapshot, layer = load_tables()
     fig, frame_names = build_figure(tables, years)
     check_frames(fig, frame_names, tables)
