@@ -223,6 +223,18 @@ def test_wheel_zooms_in_and_never_out_past_the_world(page):
     assert page.view() == pytest.approx(world, abs=0.01)
 
 
+def test_wheel_zooms_towards_the_cursor(page):
+    page.europe()
+    x, y = page.map_point()
+    under_cursor = f"""(() => {{ const r = document.querySelector("#map .main-svg").getBoundingClientRect();
+        return map._fullLayout.geo._subplot.projection.invert([{x} - r.left, {y} - r.top]); }})()"""
+    before = page.js(under_cursor)
+    page.command("Input.dispatchMouseEvent", type="mouseWheel", x=x, y=y, deltaX=0, deltaY=-200)
+    page.wait_for("map.layout.geo.projection.scale > 4")
+    page.settle()
+    assert page.js(under_cursor) == pytest.approx(before, abs=0.2)   # degrees
+
+
 def test_pinch_zooms_on_a_phone(page):
     page.open(width=390, height=800)
     page.command("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=2)

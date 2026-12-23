@@ -81,6 +81,9 @@ Known gotcha: Eurostat uses `EL`/`UK`, ISO uses `GR`/`GB`; WID uses `GR`,
 - [x] 2026-12-23: uploads use the limited `typical-vs-average` account, never root:
   `bash deploy/upload.sh` (`--check` only lists differences). Set up once with
   `deploy/setup_upload_account.sh`; same scripts as food-housing-spending-share.
+- [x] 2026-12-23: when zoomed in, the wheel and pinch now zoom towards the cursor (the uncertain-tier
+  circles had shifted the measured position); checked in Edge and Firefox. 53 tests. GitHub Actions
+  runs the rule and data tests on every push (`.github/workflows/tests.yml`); browser tests stay local.
 
 Pipeline: `load_eurostat.py` -> `load_oecd.py` -> `build_headline.py` ->
 `check_robustness.py` -> `build_snapshot.py` -> `report_coverage.py` ->

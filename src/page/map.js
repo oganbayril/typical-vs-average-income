@@ -234,8 +234,10 @@
     draw(sp);
   }
   function framePoint(sp, clientX, clientY) {
-    var rect = sp.framework.node().getBoundingClientRect(), box = frameBox(sp);
-    return [clientX - rect.left + box.x, clientY - rect.top + box.y];
+    // Measured from the whole drawing, not from the map layer: when zoomed in, the
+    // circles on countries outside the frame make that layer wider than the frame.
+    var rect = sp.framework.node().ownerSVGElement.getBoundingClientRect();
+    return [clientX - rect.left, clientY - rect.top];
   }
   function onMapArea(event) {
     return event.target && event.target.closest && event.target.closest("#map .geo");

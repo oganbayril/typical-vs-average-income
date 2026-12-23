@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j39PQcJx+j12oyt/4UvjDUUbdBEyfvpHEm9pwd3lixI=' 'sha256-PaCibpLOR9rSsYxufPUBgzWgA/UPX+QXEPUlCK9Xm3w=' 'sha256-o+SygqT7iEKn4sWF3s+WG/9zRGTocLcmbec4Yhqa3D0=' 'sha256-rwpxIy2XZGdg1pk9XzuxYdgkgD2/Ko9lHx6TekfaLp4='; style-src 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j39PQcJx+j12oyt/4UvjDUUbdBEyfvpHEm9pwd3lixI=' 'sha256-PaCibpLOR9rSsYxufPUBgzWgA/UPX+QXEPUlCK9Xm3w=' 'sha256-o+SygqT7iEKn4sWF3s+WG/9zRGTocLcmbec4Yhqa3D0=' 'sha256-4SYvFHoMVKnV/81rqxn9NQlgCTxCqWMLRx55deb0Ais='; style-src 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typical vs Average Income</title>
@@ -546,8 +546,10 @@ return Plotly;
     draw(sp);
   }
   function framePoint(sp, clientX, clientY) {
-    var rect = sp.framework.node().getBoundingClientRect(), box = frameBox(sp);
-    return [clientX - rect.left + box.x, clientY - rect.top + box.y];
+    // Measured from the whole drawing, not from the map layer: when zoomed in, the
+    // circles on countries outside the frame make that layer wider than the frame.
+    var rect = sp.framework.node().ownerSVGElement.getBoundingClientRect();
+    return [clientX - rect.left, clientY - rect.top];
   }
   function onMapArea(event) {
     return event.target && event.target.closest && event.target.closest("#map .geo");
