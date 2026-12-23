@@ -1,0 +1,64 @@
+"""Checks on the committed files: run these after every data refresh."""
+
+import pandas as pd
+import pytest
+
+import build_map
+from decisions import EUROSTAT_DISCONTINUED, OECD_EXTENSION
+from sources import PROCESSED_DIR, PROJECT_ROOT
+
+HEADLINE = "layer_median_mean_ratio.csv"
+SNAPSHOT = "snapshot_median_mean_ratio.csv"
+
+
+def read(filename):
+    return pd.read_csv(PROCESSED_DIR / filename, keep_default_na=False)
+
+
+def test_each_country_has_one_source():
+    assert (read(HEADLINE).groupby("country")["source"].nunique() == 1).all()
+
+
+def test_oecd_fills_in_exactly_the_decided_countries():
+    headline = read(HEADLINE)
+    assert set(headline.loc[headline["source"] == "OECD", "country"]) == OECD_EXTENSION
+
+
+@pytest.mark.parametrize("path", sorted(PROCESSED_DIR.glob("layer_*.csv")), ids=lambda path: path.stem)
+def test_layers_have_a_number_and_one_row_per_country_and_year(path):
+    layer = read(path.name)
+    assert pd.api.types.is_numeric_dtype(layer["value"])
+    assert not layer.duplicated(["country", "year"]).any()
+
+
+def test_snapshot_shows_the_latest_value_of_each_series():
+    headline = read(HEADLINE).sort_values("year").groupby("country").last()
+    snapshot = read(SNAPSHOT).set_index("country")
+    assert snapshot.index.is_unique
+
+    # Ended Eurostat series follow their own rule (build_snapshot.py).
+    ongoing = headline.drop(index=list(EUROSTAT_DISCONTINUED))
+    assert set(snapshot.index) - EUROSTAT_DISCONTINUED == set(ongoing.index)
+    assert (snapshot.loc[ongoing.index, "value"] == ongoing["value"]).all()
+    # What the snapshot does show for them must come from the OECD.
+    shown = snapshot[snapshot.index.isin(EUROSTAT_DISCONTINUED)]
+    assert (shown["source"] == "OECD").all()
+
+
+def test_no_hover_contradicts_its_tier():
+    """Every value on the map: the rounded percentage must be in the tier, or say "just under"."""
+    tables, *_ = build_map.load_tables()
+    for name, table in tables.items():
+        for _, row in table[table["trace"] != build_map.NO_DATA_TRACE].iterrows():
+            percent = round(row["value"] * 100)
+            same_tier = build_map.tier_index(percent / 100) == build_map.tier_index(row["value"])
+            assert same_tier or f"just under {percent}%" in row["hover"], f"{row['iso3']} {name}"
+
+
+@pytest.mark.parametrize("filename", [HEADLINE, SNAPSHOT])
+def test_downloads_on_the_site_match_the_data(filename):
+    assert (PROJECT_ROOT / "site" / filename).read_text(encoding="utf-8") == (PROCESSED_DIR / filename).read_text(encoding="utf-8")
+
+
+def test_map_outlines_are_on_the_site():
+    build_map.check_topo_file()

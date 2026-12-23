@@ -10,3 +10,13 @@ dependencies = [
     "plotly>=7.1.0",
     "requests>=2.34.2",
 ]
+
+[dependency-groups]
+dev = [
+    "choreographer>=1.4.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

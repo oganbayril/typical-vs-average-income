@@ -1,0 +1,136 @@
+"""The rules behind the numbers and the hover text, on small made-up examples."""
+
+import pandas as pd
+import pytest
+
+import build_headline
+import build_map
+import build_snapshot
+import layers
+import load_oecd
+from decisions import OECD_EXTENSION
+
+
+# --- tiers -------------------------------------------------------------------
+
+@pytest.mark.parametrize("value, tier", [
+    (0.7299, 0), (0.73, 1),
+    (0.8199, 1), (0.82, 2),
+    (0.8999, 2), (0.90, 3),
+])
+def test_a_value_on_a_boundary_belongs_to_the_upper_tier(value, tier):
+    assert build_map.tier_index(value) == tier
+
+
+@pytest.mark.parametrize("value, near", [
+    (0.87, True),     # exactly 0.03 below 0.90; plain floating point misses it
+    (0.8699, False),
+    (0.70, True),     # exactly 0.03 below 0.73
+    (0.6999, False),
+    (0.93, True),
+    (0.9301, False),
+])
+def test_exactly_003_from_a_boundary_counts_as_near(value, near):
+    assert build_map.near_boundary(value) == near
+
+    # The snapshot has its own version of the rule: both must agree.
+    snapshot = pd.DataFrame({"country": ["CAN"], "value": [value], "source": ["OECD"], "note": [""]})
+    assert build_snapshot.mark_tier_uncertain(snapshot)["tier_uncertain"].iloc[0] == near
+
+
+def test_eurostat_values_are_never_marked_uncertain():
+    snapshot = pd.DataFrame({"country": ["FIN"], "value": [0.89], "source": ["Eurostat"], "note": [""]})
+    assert not build_snapshot.mark_tier_uncertain(snapshot)["tier_uncertain"].iloc[0]
+
+
+# --- hover text --------------------------------------------------------------
+
+@pytest.mark.parametrize("value, share, tier", [
+    (0.8995, "just under 90%", "82% to 90%"),   # rounds to 90% but is below the line
+    (0.90, "90%", "90% or more"),
+    (0.8649, "86%", "82% to 90%"),
+])
+def test_hover_percentage_does_not_contradict_the_tier(value, share, tier):
+    row = pd.Series({"country": "AUT", "year": 2009, "income_year": 2008, "value": value,
+                     "source": "Eurostat", "flag": "", "note": ""})
+    hover = build_map.value_hover(row, "Austria", uncertain=False, older=False)
+    assert f"The typical person has {share} of the average income" in hover
+    assert f"Tier: {tier}" in hover
+
+
+# --- flags -------------------------------------------------------------------
+
+def test_combine_flags_keeps_each_word_once():
+    assert layers.combine_flags("break; provisional", "", "break; estimated") == "break; provisional; estimated"
+    assert layers.combine_flags("", "") == ""
+
+
+def test_unknown_flag_letters_are_kept():
+    assert layers.eurostat_flag_words("bx") == "break; x"
+
+
+def small_layer():
+    """Slovakia 2022-2023 (2023 has a project flag in decisions.PROJECT_FLAGS)."""
+    return pd.DataFrame({
+        "country": ["SVK", "SVK"], "year": [2022, 2023], "income_year": [2021, 2022],
+        "value": [0.95, 0.99], "source": "Eurostat", "flag": ["", "break"], "unit": "ratio",
+    })
+
+
+def test_project_flag_is_added_without_changing_anything_else():
+    before = small_layer()
+    after = layers.add_project_flags(before, "median_mean_ratio")
+    assert list(after["flag"]) == ["", "break; unexplained_outlier"]
+    pd.testing.assert_frame_equal(after.drop(columns="flag"), before.drop(columns="flag"))
+
+
+def test_project_flag_for_a_missing_row_is_an_error():
+    with pytest.raises(ValueError, match="no single row"):
+        layers.add_project_flags(small_layer().head(1), "median_mean_ratio")
+
+
+# --- saving a layer ----------------------------------------------------------
+
+@pytest.fixture
+def saved(monkeypatch):
+    """Catch what save_layer would write, so tests never touch data/processed/."""
+    files = {}
+    monkeypatch.setattr(layers, "save_processed", lambda df, filename: files.update({filename: df}))
+    return files
+
+
+def test_save_layer_drops_years_before_the_map_starts(saved):
+    layer = small_layer().assign(income_year=[2001, 2002])
+    layers.save_layer(layer, "test")
+    assert list(saved["layer_test.csv"]["income_year"]) == [2002]
+
+
+@pytest.mark.parametrize("empty", [None, ""])   # "" is how an empty CSV cell is read back
+def test_save_layer_rejects_empty_values(saved, empty):
+    layer = small_layer()
+    layer["value"] = [0.95, empty]
+    with pytest.raises(ValueError, match="empty values"):
+        layers.save_layer(layer, "test")
+    assert saved == {}
+
+
+def test_save_layer_rejects_two_rows_for_one_country_and_year(saved):
+    with pytest.raises(ValueError, match="more than one row"):
+        layers.save_layer(small_layer().assign(year=2023), "test")
+    assert saved == {}
+
+
+# --- OECD data ---------------------------------------------------------------
+
+def test_israel_before_2023_is_left_out():
+    data = pd.DataFrame({"country": ["ISR", "ISR", "ISR", "USA"], "income_year": [2011, 2022, 2023, 2022]})
+    kept = load_oecd.drop_excluded_years(data)
+    assert list(zip(kept["country"], kept["income_year"])) == [("ISR", 2023), ("USA", 2022)]
+
+
+def test_oecd_may_only_fill_in_the_decided_countries():
+    build_headline.check_extension(set(OECD_EXTENSION))   # no error
+    with pytest.raises(ValueError, match="FRA"):
+        build_headline.check_extension(OECD_EXTENSION | {"FRA"})
+    with pytest.raises(ValueError, match="JPN"):
+        build_headline.check_extension(OECD_EXTENSION - {"JPN"})

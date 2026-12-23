@@ -271,6 +271,11 @@ uv run python src/report_coverage.py   # countries and years per layer
 uv run python src/build_map.py         # -> site/index.html, images/*.png
 ```
 
+Tests (offline, about half a minute): `uv run pytest`. They check the tier,
+flag and hover rules, that the committed data is consistent, and the built page
+in a real browser (Edge or Chrome): drawing, dragging, zoom, themes and Play.
+Rebuild the page first, and run them after every data refresh.
+
 The probes used to check the sources are in [src/probes/](src/probes/).
 
 Processed data is committed (`data/processed/`); raw downloads are not.
