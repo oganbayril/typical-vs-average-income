@@ -9,6 +9,7 @@ import asyncio
 import functools
 import http.server
 import json
+import textwrap
 import threading
 import time
 
@@ -157,7 +158,9 @@ def page(tab):
 def test_page_was_rebuilt_after_the_last_code_change():
     tables, years, snapshot, _ = build_map.load_tables()
     script = build_map.page_script(tables, years, [str(y) for y in years] + [build_map.LATEST], snapshot)
-    assert script in (SITE / "index.html").read_text(encoding="utf-8"), "run src/build_map.py"
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    assert script in html, "run src/build_map.py"
+    assert textwrap.indent(build_map.page_css(), "  ") in html, "run src/build_map.py"
 
 
 @pytest.mark.parametrize("width", [1280, 390])

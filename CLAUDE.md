@@ -76,4 +76,5 @@ Known gotcha: Eurostat uses `EL`/`UK`, ISO uses `GR`/`GB`; WID uses `GR`,
 Pipeline: `load_eurostat.py` -> `load_oecd.py` -> `build_headline.py` ->
 `check_robustness.py` -> `build_snapshot.py` -> `report_coverage.py` ->
 `build_map.py` (all in
-`src/`).
+`src/`). The page's JavaScript and CSS are in `src/page/`; rebuild after changing
+them. Tests: `uv run pytest`.
