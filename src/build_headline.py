@@ -16,8 +16,20 @@ Run after load_eurostat.py and load_oecd.py:
 
 import pandas as pd
 
+from decisions import OECD_EXTENSION
 from layers import save_layer
 from sources import PROCESSED_DIR
+
+
+def check_extension(countries):
+    """Stop if the OECD fills in other countries than decided (decisions.py)."""
+    added = sorted(countries - OECD_EXTENSION)
+    missing = sorted(OECD_EXTENSION - countries)
+    if added or missing:
+        raise ValueError(
+            f"OECD extension differs from decisions.OECD_EXTENSION: unexpected {added}, missing {missing}. "
+            "Check that the Eurostat and OECD downloads are complete."
+        )
 
 
 def main():
@@ -26,6 +38,7 @@ def main():
 
     eurostat_countries = set(eurostat["country"])
     extension = oecd[~oecd["country"].isin(eurostat_countries)]
+    check_extension(set(extension["country"]))
 
     headline = pd.concat([eurostat, extension], ignore_index=True)
     save_layer(headline, "median_mean_ratio")

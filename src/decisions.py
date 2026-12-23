@@ -16,6 +16,11 @@ SOURCE_OECD = "OECD"
 # be a number nobody publishes. Countries where Eurostat stops early keep a
 # Eurostat-only series; the one exception is the latest-year snapshot below.
 
+# The countries the OECD fills in. build_headline.py stops if the data gives a
+# different list: if a Eurostat download came back without a country, the OECD
+# would otherwise replace it unnoticed. Change this only on purpose.
+OECD_EXTENSION = {"AUS", "CAN", "CHL", "CRI", "ISR", "JPN", "KOR", "MEX", "NZL", "USA"}
+
 # Countries whose Eurostat series has ended (UK after 2018 because of Brexit;
 # Iceland after 2020; Kosovo has a single year, 2018). Their Eurostat history
 # stays as it is. Only in the latest-year snapshot (build_snapshot.py): if the

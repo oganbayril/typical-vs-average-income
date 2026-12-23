@@ -1,5 +1,5 @@
 # Direct dependencies. uv users: `uv sync` uses pyproject.toml + uv.lock instead.
 pandas>=3.0.6
-plotly>=7.1.0
+plotly==7.1.0  # exact: the page script uses Plotly internals; test the page before changing it
 requests>=2.34.2
 kaleido>=1.5.0  # PNG export of the map (needs Chrome or Edge installed)

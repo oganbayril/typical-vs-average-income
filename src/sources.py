@@ -21,14 +21,15 @@ OECD_URL = "https://sdmx.oecd.org/public/rest/data"
 
 
 def _download(url, filename):
-    """Download a URL and save the response text to data/raw/<filename>."""
+    """Download a URL and save the response, byte for byte, to data/raw/<filename>."""
     print(f"Downloading {url}")
     response = requests.get(url, timeout=300)
     response.raise_for_status()
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     path = RAW_DIR / filename
-    path.write_text(response.text, encoding="utf-8")
+    # Bytes, not text: text mode on Windows turns "\r\n" into "\r\r\n".
+    path.write_bytes(response.content)
     print(f"  saved to {path}")
     return path
 

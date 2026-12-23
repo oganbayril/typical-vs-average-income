@@ -15,6 +15,8 @@ country and year. These are the map-ready outputs.
     unit         what `value` is measured in
 """
 
+import pandas as pd
+
 from decisions import EUROSTAT_FLAG_WORDS, MAP_FIRST_INCOME_YEAR, OECD_STATUS_WORDS, PROJECT_FLAGS
 from sources import save_processed
 
@@ -75,7 +77,9 @@ def save_layer(df, name):
         raise ValueError(f"layer {name} is missing columns {missing}")
 
     layer = df[LAYER_COLUMNS].sort_values(["country", "year"]).reset_index(drop=True)
-    if layer["value"].isna().any():
+    # to_numeric, because an empty value read back from a CSV with
+    # keep_default_na=False is the text "", which isna() does not see.
+    if pd.to_numeric(layer["value"], errors="coerce").isna().any():
         raise ValueError(f"layer {name} has empty values; drop them before saving")
     if layer.duplicated(["country", "year"]).any():
         raise ValueError(f"layer {name} has more than one row per country and year")

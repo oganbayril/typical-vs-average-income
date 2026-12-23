@@ -41,6 +41,13 @@ def main():
     data = data.rename(columns={"REF_AREA": "country", "TIME_PERIOD": "income_year", "OBS_VALUE": "value"})
     data["flag"] = data["OBS_STATUS"].fillna("").apply(oecd_flag_words)
 
+    # A row without a number cannot give a ratio. Dropped here, and said so.
+    empty = data[data["value"].isna()]
+    if len(empty) > 0:
+        rows = ", ".join(f"{c} {y}" for c, y in zip(empty["country"], empty["income_year"]))
+        print(f"  dropped {len(empty)} OECD rows with no value ({rows})")
+    data = data.dropna(subset=["value"])
+
     median = data[data["STATISTICAL_OPERATION"] == "MEDIAN"].set_index(["country", "income_year"])
     mean = data[data["STATISTICAL_OPERATION"] == "MEAN"].set_index(["country", "income_year"])
     both = median[["value", "flag"]].join(mean[["value", "flag"]], lsuffix="_median", rsuffix="_mean", how="inner")
