@@ -242,6 +242,30 @@ def test_pinch_zooms_on_a_phone(page):
         page.command("Emulation.setTouchEmulationEnabled", enabled=False)
 
 
+# --- table -------------------------------------------------------------------
+
+def press(page, key, code):
+    text = {"text": "\r"} if key == "Enter" else {}
+    page.command("Input.dispatchKeyEvent", type="keyDown", key=key, code=key, windowsVirtualKeyCode=code, **text)
+    page.command("Input.dispatchKeyEvent", type="keyUp", key=key, code=key, windowsVirtualKeyCode=code)
+
+
+def test_table_can_be_opened_by_keyboard_and_fits_a_phone(page):
+    page.open(width=390, height=800)
+    for _ in range(30):   # Tab from the top of the page until the table's control has focus
+        press(page, "Tab", 9)
+        if page.js("document.activeElement.matches('.data-table summary')"):
+            break
+    else:
+        pytest.fail("Tab never reaches the table")
+    press(page, "Enter", 13)
+    page.settle()
+    assert page.js("document.querySelector('.data-table').open") is True
+    assert page.js("document.querySelectorAll('.data-table tbody tr').length") == len(build_map.SCOPE)
+    # Wide tables scroll in their own box; the page itself must not.
+    assert page.js("document.documentElement.scrollWidth <= innerWidth")
+
+
 # --- buttons -----------------------------------------------------------------
 
 def test_theme_is_applied_and_remembered(page):

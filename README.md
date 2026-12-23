@@ -168,6 +168,14 @@ Full source checks: [DATA_NOTES.md](DATA_NOTES.md).
   simulated protanopia, deuteranopia and tritanopia. The colours are in
   [src/data_palette.py](src/data_palette.py).
 
+### Table of the latest values
+
+The map's values are only in its hover, and Plotly's year slider does not work
+by keyboard. So the page repeats the latest view as a plain HTML table under
+the map, for keyboard and screen-reader users. It is alphabetical, not ranked,
+because close neighbours should not be read as clearly different. The yearly
+values are in the CSV download.
+
 ### Why mixing income years in the Latest view is acceptable
 
 The Latest view shows each country's most recent value, so income years range

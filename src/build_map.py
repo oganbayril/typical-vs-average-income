@@ -310,18 +310,22 @@ def wrap(text, width=62):
     return "<br>".join(textwrap.wrap(text, width))
 
 
+def share_text(value):
+    """The ratio as a whole percentage that never contradicts its tier."""
+    percent = round(value * 100)
+    if tier_index(percent / 100) != tier_index(value):
+        # E.g. 0.8995 rounds to 90% but is in the tier below 90%.
+        return f"just under {percent}%"
+    return f"{percent}%"
+
+
 def value_hover(row, name, uncertain, older):
     """Hover text for a country with a value, as HTML lines."""
-    percent = round(row["value"] * 100)
-    share = f"{percent}%"
-    if tier_index(percent / 100) != tier_index(row["value"]):
-        # E.g. 0.8995 rounds to 90% but is in the tier below 90%.
-        share = f"just under {percent}%"
     lines = [f"<b>{name}</b>, income year {int(row['income_year'])}"]
     if older:
         lines.append(f"Older data: income year {int(row['income_year'])}")
     lines += [
-        f"The typical person has {share} of the average income",
+        f"The typical person has {share_text(row['value'])} of the average income",
         f"Tier: {TIER_NAMES[tier_index(row['value'])]}",
         f"Median ÷ mean income: {row['value']:.3f}",
     ]
@@ -342,10 +346,8 @@ def value_hover(row, name, uncertain, older):
     return "<br>".join(lines)
 
 
-def no_data_hover(iso3, frame, series_by_country):
-    """Hover text for a grey country, saying why there is no value."""
-    name = ISO3_NAMES[iso3]
-    title = f"<b>{name}</b>" if frame == LATEST else f"<b>{name}</b>, income year {frame}"
+def no_data_reason(iso3, frame, series_by_country):
+    """Why a country in scope has no value in this frame, as one sentence."""
     if iso3 in NEVER_COVERED:
         reason = NEVER_COVERED[iso3]
     else:
@@ -367,6 +369,13 @@ def no_data_hover(iso3, frame, series_by_country):
         else:
             reason = (f"No {source} value for this year: the series ({first}-{last}) "
                       f"skips some years.")
+    return reason
+
+
+def no_data_hover(iso3, frame, reason):
+    """Hover text for a grey country, saying why there is no value."""
+    name = ISO3_NAMES[iso3]
+    title = f"<b>{name}</b>" if frame == LATEST else f"<b>{name}</b>, income year {frame}"
     lines = [title, "No data", wrap(reason)]
     if iso3 in COUNTRY_NOTES:
         lines.append(wrap(COUNTRY_NOTES[iso3]))
@@ -383,7 +392,7 @@ def serbia_note(hover, kosovo):
 
 def frame_rows(rows, frame, series_by_country, kosovo, older_before=None):
     """One entry per country in scope for one frame: trace position, value,
-    hover, circle marker, older-data outline.
+    hover, circle marker, older-data outline, reason for having no value.
 
     `older_before`: in the latest view, income years below this are "older".
     """
@@ -404,13 +413,14 @@ def frame_rows(rows, frame, series_by_country, kosovo, older_before=None):
             hover = serbia_note(hover, kosovo)
         offset = 0 if row["source"] == SOURCE_EUROSTAT else N_TIERS
         entries.append({"iso3": iso3, "trace": offset + tier_index(row["value"]), "value": row["value"],
-                        "hover": hover, "uncertain": uncertain, "older": older})
+                        "hover": hover, "uncertain": uncertain, "older": older, "reason": ""})
     for iso3 in sorted(SCOPE - present):
-        hover = no_data_hover(iso3, frame, series_by_country)
+        reason = no_data_reason(iso3, frame, series_by_country)
+        hover = no_data_hover(iso3, frame, reason)
         if iso3 == "SRB":
             hover = serbia_note(hover, kosovo)
         entries.append({"iso3": iso3, "trace": NO_DATA_TRACE, "value": 0.0, "hover": hover,
-                        "uncertain": False, "older": False})
+                        "uncertain": False, "older": False, "reason": reason})
     return pd.DataFrame(entries)
 
 
@@ -874,6 +884,39 @@ def uk_offset_text(layer_eurostat, oecd):
             f"{first}-{last})")
 
 
+def latest_table(latest, snapshot):
+    """The latest view as an HTML table, for keyboard and screen-reader users:
+    the map's values are otherwise only in its hover. Alphabetical, because
+    neighbours in a ranking are often too close to call different."""
+    details = snapshot.set_index("country")
+    rows = []
+    for _, entry in latest.assign(name=latest["iso3"].map(ISO3_NAMES)).sort_values("name").iterrows():
+        iso3 = entry["iso3"]
+        if entry["trace"] == NO_DATA_TRACE:
+            cells = ["No data", "", "", ""]
+            notes = [entry["reason"]]
+        else:
+            country = details.loc[iso3]
+            cells = [share_text(entry["value"]), TIER_NAMES[tier_index(entry["value"])],
+                     str(country["income_year"]), country["source"]]
+            notes = []
+            if entry["older"]:
+                notes.append("Older data.")
+            if entry["uncertain"]:
+                notes.append("Tier may differ under Eurostat's method.")
+            if country["flag"]:
+                notes.append(f"Flag: {country['flag']}.")
+        if iso3 in COUNTRY_NOTES:
+            notes.append(COUNTRY_NOTES[iso3])
+        cells.append(" ".join(notes))
+        rows.append(f'<tr><th scope="row">{html.escape(entry["name"])}</th>'
+                    + "".join(f"<td>{html.escape(cell)}</td>" for cell in cells) + "</tr>")
+    headers = ["Country", "Typical income, % of the average", "Tier", "Income year", "Source", "Notes"]
+    header_row = "".join(f'<th scope="col">{header}</th>' for header in headers)
+    return (f"<table>\n<caption>Median ÷ mean income, latest per country</caption>\n"
+            f"<thead><tr>{header_row}</tr></thead>\n<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>")
+
+
 def page_html(fig, tables, years, frame_names, snapshot, og_version):
     figure_html = fig.to_html(
         include_plotlyjs=True,
@@ -928,7 +971,8 @@ The lower the share, the further the person in the middle is from the "average" 
 <p class="caption"><strong>What is measured:</strong> median equivalised disposable income (the
 person in the middle) divided by the mean (the average). Disposable income is household income
 after taxes and benefits; "equivalised" adjusts it for household size. "The typical person has
-X% of the average income" means the median is X% of the mean. Tiers: {tier_text}.</p>
+X% of the average income" means the median is X% of the mean. Tiers: {tier_text}.
+The latest values are also in <a href="#table">a table below the map</a>.</p>
 <div class="map-tools">
   <div class="segmented" role="group" aria-label="Map view">
     <button type="button" data-view="world" aria-pressed="true">World</button>
@@ -951,6 +995,13 @@ X% of the average income" means the median is X% of the mean. Tiers: {tier_text}
 <div class="map-frame">
 {figure_html}
 </div>
+<h2 id="table">Latest values as a table</h2>
+<details class="data-table">
+<summary>All {len(latest)} countries</summary>
+<div class="table-scroll" role="region" aria-label="Table of the latest values" tabindex="0">
+{latest_table(latest, snapshot)}
+</div>
+</details>
 <h2>How to read it</h2>
 <ul>
   <li><strong>Sources.</strong> European countries: Eurostat (EU-SILC survey). Non-European OECD

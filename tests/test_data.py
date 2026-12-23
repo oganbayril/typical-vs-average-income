@@ -55,6 +55,19 @@ def test_no_hover_contradicts_its_tier():
             assert same_tier or f"just under {percent}%" in row["hover"], f"{row['iso3']} {name}"
 
 
+def test_table_shows_the_same_values_as_the_map():
+    tables, _, snapshot, _ = build_map.load_tables()
+    latest = tables[build_map.LATEST]
+    html = build_map.latest_table(latest, snapshot)
+    assert html.count('<th scope="row">') == len(latest) == len(build_map.SCOPE)
+    assert html.count("<td>No data</td>") == (latest["trace"] == build_map.NO_DATA_TRACE).sum()
+    for _, row in snapshot.iterrows():
+        name = build_map.ISO3_NAMES[row["country"]]
+        assert (f'<th scope="row">{name}</th><td>{build_map.share_text(row["value"])}</td>'
+                f'<td>{build_map.TIER_NAMES[build_map.tier_index(row["value"])]}</td>'
+                f'<td>{row["income_year"]}</td><td>{row["source"]}</td>') in html
+
+
 @pytest.mark.parametrize("filename", [HEADLINE, SNAPSHOT])
 def test_downloads_on_the_site_match_the_data(filename):
     assert (PROJECT_ROOT / "site" / filename).read_text(encoding="utf-8") == (PROCESSED_DIR / filename).read_text(encoding="utf-8")

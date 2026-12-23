@@ -84,6 +84,24 @@
   .year-note { min-height: 1.4em; font-size: 0.9rem; color: var(--text-2); margin: 0; flex: 1 1 16rem; }
   h2 { font: 600 1.5rem/1.2 "Fraunces", "Fraunces Fallback", Georgia, serif; letter-spacing: -.01em; color: var(--text);
         margin: 2rem 0 0.5rem; }
+  /* The table scrolls sideways inside its own box on narrow screens. */
+  .data-table summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+                        border: 1px solid var(--text); font-weight: 500; font-size: 0.875rem;
+                        color: var(--text); cursor: pointer; }
+  /* + when closed, - when open. The second line hides the sign from screen
+     readers, which announce open/closed themselves (older browsers skip it). */
+  .data-table summary::before { content: "+"; content: "+" / ""; width: 1.2em; }
+  .data-table[open] summary::before { content: "\2212"; content: "\2212" / ""; }
+  .data-table summary:hover { background: var(--border); }
+  .data-table summary:focus-visible, .table-scroll:focus-visible { outline: 2px solid var(--accent);
+                                                                    outline-offset: 2px; }
+  .table-scroll { overflow-x: auto; margin-top: 0.75rem; }
+  table { border-collapse: collapse; width: 100%; min-width: 46rem; font-size: 0.875rem; line-height: 1.4; }
+  caption { text-align: left; color: var(--text-2); padding-bottom: 0.5rem; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0;
+           border-bottom: 1px solid var(--border); }
+  th { color: var(--text); font-weight: 600; }
+  thead th { border-bottom-color: var(--text); }
   ul { color: var(--body); font-size: 0.9375rem; padding-left: 1.2rem; }
   li { margin: 0.35rem 0; }
   a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
@@ -113,7 +131,8 @@ Most recent value per country (42 of 45 are income years 2023-24); 4 of 49 count
 <p class="caption"><strong>What is measured:</strong> median equivalised disposable income (the
 person in the middle) divided by the mean (the average). Disposable income is household income
 after taxes and benefits; "equivalised" adjusts it for household size. "The typical person has
-X% of the average income" means the median is X% of the mean. Tiers: <strong>below 73% of the average</strong>, <strong>73% to 82%</strong>, <strong>82% to 90%</strong>, <strong>90% or more</strong>.</p>
+X% of the average income" means the median is X% of the mean. Tiers: <strong>below 73% of the average</strong>, <strong>73% to 82%</strong>, <strong>82% to 90%</strong>, <strong>90% or more</strong>.
+The latest values are also in <a href="#table">a table below the map</a>.</p>
 <div class="map-tools">
   <div class="segmented" role="group" aria-label="Map view">
     <button type="button" data-view="world" aria-pressed="true">World</button>
@@ -3760,6 +3779,67 @@ return Plotly;
                             window.mapDrawn = true; if (window.initMap) { window.initMap(); }
                         })                };            </script>        </div>
 </div>
+<h2 id="table">Latest values as a table</h2>
+<details class="data-table">
+<summary>All 49 countries</summary>
+<div class="table-scroll" role="region" aria-label="Table of the latest values" tabindex="0">
+<table>
+<caption>Median ÷ mean income, latest per country</caption>
+<thead><tr><th scope="col">Country</th><th scope="col">Typical income, % of the average</th><th scope="col">Tier</th><th scope="col">Income year</th><th scope="col">Source</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Albania</th><td>86%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Australia</th><td>86%</td><td>82% to 90%</td><td>2020</td><td>OECD</td><td>Older data.</td></tr>
+<tr><th scope="row">Austria</th><td>92%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Belgium</th><td>92%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Bosnia and Herzegovina</th><td>No data</td><td></td><td></td><td></td><td>No household income survey data from Eurostat or the OECD.</td></tr>
+<tr><th scope="row">Bulgaria</th><td>79%</td><td>73% to 82%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Canada</th><td>88%</td><td>82% to 90%</td><td>2024</td><td>OECD</td><td>Tier may differ under Eurostat&#x27;s method.</td></tr>
+<tr><th scope="row">Chile</th><td>70%</td><td>Below 73% of the average</td><td>2024</td><td>OECD</td><td></td></tr>
+<tr><th scope="row">Colombia</th><td>No data</td><td></td><td></td><td></td><td>OECD member, but not covered by the OECD Income Distribution Database.</td></tr>
+<tr><th scope="row">Costa Rica</th><td>69%</td><td>Below 73% of the average</td><td>2025</td><td>OECD</td><td></td></tr>
+<tr><th scope="row">Croatia</th><td>94%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Cyprus</th><td>84%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Czechia</th><td>91%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Denmark</th><td>88%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Estonia</th><td>87%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Finland</th><td>89%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">France</th><td>87%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Germany</th><td>87%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Greece</th><td>87%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Hungary</th><td>86%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Iceland</th><td>No data</td><td></td><td></td><td></td><td>Eurostat data ends with income year 2019, and the OECD has nothing newer, so the latest view leaves it grey.</td></tr>
+<tr><th scope="row">Ireland</th><td>89%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Israel</th><td>87%</td><td>82% to 90%</td><td>2023</td><td>OECD</td><td>Tier may differ under Eurostat&#x27;s method. Only 2023 is shown for Israel. The OECD now lists 2011-2022 as the same definition, but with the figures it published under an older one.</td></tr>
+<tr><th scope="row">Italy</th><td>88%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Japan</th><td>86%</td><td>82% to 90%</td><td>2021</td><td>OECD</td><td>Older data.</td></tr>
+<tr><th scope="row">Latvia</th><td>84%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Liechtenstein</th><td>No data</td><td></td><td></td><td></td><td>No household income survey data from Eurostat or the OECD.</td></tr>
+<tr><th scope="row">Lithuania</th><td>84%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td>Flag: provisional.</td></tr>
+<tr><th scope="row">Luxembourg</th><td>84%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td>Flag: break.</td></tr>
+<tr><th scope="row">Malta</th><td>89%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Mexico</th><td>78%</td><td>73% to 82%</td><td>2024</td><td>OECD</td><td></td></tr>
+<tr><th scope="row">Montenegro</th><td>92%</td><td>90% or more</td><td>2023</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Netherlands</th><td>91%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">New Zealand</th><td>87%</td><td>82% to 90%</td><td>2024</td><td>OECD</td><td>Tier may differ under Eurostat&#x27;s method.</td></tr>
+<tr><th scope="row">North Macedonia</th><td>95%</td><td>90% or more</td><td>2023</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Norway</th><td>93%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Poland</th><td>92%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Portugal</th><td>85%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Romania</th><td>94%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Serbia</th><td>88%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Slovakia</th><td>94%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td>Flag: break.</td></tr>
+<tr><th scope="row">Slovenia</th><td>93%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">South Korea</th><td>88%</td><td>82% to 90%</td><td>2024</td><td>OECD</td><td>Tier may differ under Eurostat&#x27;s method.</td></tr>
+<tr><th scope="row">Spain</th><td>89%</td><td>82% to 90%</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Sweden</th><td>91%</td><td>90% or more</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Switzerland</th><td>86%</td><td>82% to 90%</td><td>2023</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">Türkiye</th><td>70%</td><td>Below 73% of the average</td><td>2024</td><td>Eurostat</td><td></td></tr>
+<tr><th scope="row">United Kingdom</th><td>83%</td><td>82% to 90%</td><td>2024</td><td>OECD</td><td>Tier may differ under Eurostat&#x27;s method.</td></tr>
+<tr><th scope="row">United States</th><td>79%</td><td>73% to 82%</td><td>2024</td><td>OECD</td><td>Tier may differ under Eurostat&#x27;s method.</td></tr>
+</tbody>
+</table>
+</div>
+</details>
 <h2>How to read it</h2>
 <ul>
   <li><strong>Sources.</strong> European countries: Eurostat (EU-SILC survey). Non-European OECD
