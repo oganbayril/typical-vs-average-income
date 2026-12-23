@@ -10,7 +10,8 @@ Slice used:
 - METHODOLOGY=METH2012 (income definition since 2012; the older one counts
   some income differently)
 - DEFINITION=D_CUR (current definition only). Older series ("previous
-  definition", e.g. Israel 2011-2022) are left out rather than joined on.
+  definition") are left out rather than joined on. Israel 2011-2022 is left
+  out too, although now labelled current (decisions.OECD_EXCLUDED_YEARS).
 
 The result holds every OECD member the IDD covers, including European ones.
 build_headline.py uses only those Eurostat does not cover; check_robustness.py
@@ -25,7 +26,7 @@ Run from the project root:
 """
 
 from country_codes import OECD_MEMBERS_ISO3
-from decisions import OECD_YEAR_SHIFT, SOURCE_OECD
+from decisions import OECD_EXCLUDED_YEARS, OECD_YEAR_SHIFT, SOURCE_OECD
 from layers import combine_flags, oecd_flag_words
 from sources import download_oecd, save_processed
 
@@ -33,6 +34,17 @@ DATAFLOW = "OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,"
 # Dimension order: REF_AREA.FREQ.MEASURE.STATISTICAL_OPERATION.UNIT_MEASURE.
 #                  AGE.METHODOLOGY.DEFINITION.POVERTY_LINE
 KEY = ".A.INC_DISP.MEAN+MEDIAN.XDC_HH_EQ._T.METH2012.D_CUR._Z"
+
+
+def drop_excluded_years(data):
+    """Drop the years in decisions.OECD_EXCLUDED_YEARS, and say so."""
+    for country, (first, last) in OECD_EXCLUDED_YEARS.items():
+        excluded = (data["country"] == country) & data["income_year"].between(first, last)
+        if excluded.any():
+            years = data.loc[excluded, "income_year"].nunique()
+            print(f"  left out {country} income years {first}-{last} ({years} years, see decisions.py)")
+        data = data[~excluded]
+    return data
 
 
 def main():
@@ -47,6 +59,7 @@ def main():
         rows = ", ".join(f"{c} {y}" for c, y in zip(empty["country"], empty["income_year"]))
         print(f"  dropped {len(empty)} OECD rows with no value ({rows})")
     data = data.dropna(subset=["value"])
+    data = drop_excluded_years(data)
 
     median = data[data["STATISTICAL_OPERATION"] == "MEDIAN"].set_index(["country", "income_year"])
     mean = data[data["STATISTICAL_OPERATION"] == "MEAN"].set_index(["country", "income_year"])

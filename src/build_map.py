@@ -276,10 +276,10 @@ NEVER_COVERED = {
 
 # Extra hover line for a country, in every view (with or without a value).
 COUNTRY_NOTES = {
-    # The OECD has Israel for income years 2011-2022 too, but only on a previous
-    # income definition; the project uses the current definition only (DATA_NOTES.md).
-    "ISR": ("The OECD's current-definition series has one year for Israel; "
-            "earlier years use an older definition and are not shown."),
+    # Relabelled by the OECD without any change in the numbers, so left out
+    # (decisions.OECD_EXCLUDED_YEARS, DATA_NOTES.md section 8).
+    "ISR": ("Only 2023 is shown for Israel. The OECD now lists 2011-2022 as the same "
+            "definition, but with the figures it published under an older one."),
 }
 
 
@@ -1478,7 +1478,7 @@ X% of the average income" means the median is X% of the mean. Tiers: {tier_text}
       one source only; the two are never combined.</li>
   <li><strong>The sources differ in method</strong> (how income is adjusted for household size,
       and how years are labelled). Where both cover the same country and year, their ratios agree
-      within ±{SOURCE_UNCERTAINTY:g} in 95% of cases. OECD values that close to a tier line are
+      within ±{SOURCE_UNCERTAINTY:g} in 96% of cases. OECD values that close to a tier line are
       marked with a circle.</li>
   <li><strong>United Kingdom.</strong> Eurostat stopped covering the UK after income year 2017, so
       the latest view shows the OECD value (hatched). For the UK the OECD ratio is

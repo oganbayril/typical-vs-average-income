@@ -28,6 +28,9 @@ structure and deploy setup.
   income year 2002. Project flags `break_nso` (TUR 2014, making ends meet)
   and `unexplained_outlier` (SVK 2023, ratio) in `decisions.PROJECT_FLAGS`;
   values and source flags never changed.
+- (2026-12-23) **Israel 2011-2022 left out** (`decisions.OECD_EXCLUDED_YEARS`):
+  the OECD relabelled them as current definition with unchanged numbers. Remove
+  the exclusion only if the OECD confirms they are comparable (DATA_NOTES U2).
 - Branch: `main`.
 - Turkey is one country among the rest; don't single it out in framing.
 - Country scope: same as food-housing-spending-share (EU27, EFTA, UK,

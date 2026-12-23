@@ -335,3 +335,37 @@ are re-applied on Plotly's afterplot and animated events, coalesced to one run
 per screen frame. Measured: 1 run on load, 0 extra runs over 60 hover moves
 and a wheel zoom, +1 for a view preset, +1 for a theme change (four restyles
 coalesced into one).
+
+## 8. OECD data refresh (2026-12-23)
+
+Sections 1-7 describe the October 2026 downloads and are left as written. The
+Eurostat layers did not change in a new download on 2026-12-23. (Albania now
+runs to survey year 2025; the matrix in section 2 still says 2023.)
+
+**U1. What changed in the OECD data** (OECD-sourced values on the map):
+- New: income year 2024 for CAN, CHL, KOR, MEX, NZL and USA, and 2023 for NZL.
+- Revised: 12 values (CAN, CHL, NZL, USA), by at most 0.003.
+- UK, latest view only: 0.804 (income 2023) to 0.831 (income 2024). It moves up
+  a tier, to 0.82-0.90. With the measured offset (-0.039) it would be about
+  0.87 on Eurostat's method, the same tier.
+- `tier_uncertain`: MEX no longer (0.777), NZL now (0.871, 0.029 from 0.90).
+
+**U2. Israel 2011-2022 relabelled, not recalculated. Left out.** In October the
+OECD published these years as "previous definition" (`D_INC`). They now carry
+`D_CUR`, the current definition, but all 12 means and medians are identical to
+the October ones. From 2022 to 2023 the mean rises 19.5% and the median 19.7%,
+against 8.6% and 9.3% the year before, which suggests a break. The OECD flags
+none. The ratio barely moves (0.870 to 0.872). Not known: whether the old label
+or the new one is right. The project uses one definition per series, so the
+years stay out (`decisions.OECD_EXCLUDED_YEARS`) until the OECD confirms they
+are comparable. The latest view is not affected.
+
+**U3. Earlier checks, repeated:**
+- Year shift: mean absolute difference 0.0089 shifted (458 pairs), 0.0135
+  unshifted (447 pairs). Still right.
+- Eurostat vs OECD: 72% of pairs within 0.01, 96% within 0.03, largest 0.0622.
+- Tiers: 0.73 and 0.82 are still in the two widest gaps between countries (TUR
+  0.700 to MEX 0.777; BGR 0.793 to GBR 0.831). 0.90 is still in the only gap
+  that splits the central cluster (FIN 0.890 to NLD 0.907). Scheme B is kept.
+- Older data (income 2022 or earlier): only AUS and JPN are left. MNE (2023,
+  0.916) is close enough to 0.90 that a typical one-year change could move it.

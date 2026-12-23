@@ -68,8 +68,8 @@ Layers: `median_mean_ratio` (headline), `median_income_pps`,
 headline value, with a `note` column for the map. Tiers: below 0.73,
 0.73-0.82, 0.82-0.90, 0.90 and above (`decisions.TIER_BOUNDARIES`, placed in
 the widest gaps between countries). `tier_uncertain` is true for
-OECD-sourced countries within 0.03 of a boundary (currently Mexico, the
-USA, the UK, Israel, South Korea and Canada): their tier may differ under
+OECD-sourced countries within 0.03 of a boundary (currently the USA, the
+UK, New Zealand, Israel, South Korea and Canada): their tier may differ under
 Eurostat's method. For countries whose
 Eurostat series has ended, it shows the OECD value if that is newer
 (currently the UK), otherwise the country is left out (Iceland, Kosovo).
@@ -89,14 +89,14 @@ Eurostat series has ended, it shows the OECD value if that is newer
    income year. OECD years are shifted +1. Checked: the shifted pairs match
    better (mean absolute difference 0.009) than unshifted ones (0.013).
 4. **The ratio depends somewhat on the source.** Where both sources cover a
-   country (433 country-years, 27 countries), the OECD ratio is within 0.01
-   of Eurostat's in 71% of cases and within 0.03 in 95% (median difference
+   country (458 country-years, 27 countries), the OECD ratio is within 0.01
+   of Eurostat's in 72% of cases and within 0.03 in 96% (median difference
    0.006, largest 0.062). In rankings, a country moves 1 place at the median
    and up to 4 places in 9 cases out of 10. The Netherlands, the UK and
    Sweden differ systematically (OECD 0.02-0.04 lower), so OECD-extension
    values should be read as ±0.03 against the Eurostat countries.
    Details: `data/processed/checks/ratio_eurostat_vs_oecd*.csv`.
-5. **The spread is narrow.** In the latest-year snapshot, 37 of 45
+5. **The spread is narrow.** In the latest-year snapshot, 38 of 45
    countries sit between 0.83 and 0.94, and 25 of them within 0.836-0.890. Small differences (0.01-0.02) move countries several
    ranks, so close neighbours should not be read as clearly different.
 6. **Deprivation layers are Europe only.** The OECD's "difficulty making
@@ -109,12 +109,12 @@ Eurostat series has ended, it shows the OECD value if that is newer
    Colombia. Kosovo: 2018 only. Eurostat stops in 2018 for the UK and in
    2020 for Iceland; their series are not topped up from the OECD. In the
    latest-year snapshot only, the UK shows the OECD value for income year
-   2023, hatched. Where both sources cover the UK (survey years 2005-2018),
+   2024, hatched. Where both sources cover the UK (survey years 2005-2018),
    the OECD ratio is 0.039 lower on average (range 0.011 to 0.061 lower),
    so the UK's snapshot value is probably understated. Iceland (the OECD
    has nothing newer) and Kosovo are grey in the snapshot. The
-   OECD extension is thin for Israel (1 year on the current definition),
-   Japan (2), Australia, Mexico and Chile (every 2-3 years).
+   OECD extension is thin for Israel (1 year used, see "Why coverage
+   varies by year"), Japan (2), Australia, Mexico and Chile (every 2-3 years).
 9. **Breaks in series.** Many countries have a flagged break (e.g. Germany
    2020, France 2020 and 2022, Luxembourg in 4 of the last 6 years). Flags
    are kept in the `flag` column. Türkiye's statistics office dates its last
@@ -171,7 +171,7 @@ Full source checks: [DATA_NOTES.md](DATA_NOTES.md).
 ### Why mixing income years in the Latest view is acceptable
 
 The Latest view shows each country's most recent value, so income years range
-from 2020 to 2025 (most are 2023-2024). A country's ratio moves slowly. In
+from 2020 to 2025 (38 of 45 are 2024). A country's ratio moves slowly. In
 Eurostat's yearly data, the change between two years k apart, over all
 countries and years:
 
@@ -185,13 +185,12 @@ countries and years:
 A value one year older than most typically differs by less than 0.01. Even at
 four years old, 9 in 10 values have moved less than 0.04, about the same as
 the difference between Eurostat and OECD (±0.03). So an older value can only
-change the picture for a country close to a tier line. The five countries
-with data from income year 2022 or earlier have a dashed outline. **Caveat:**
-of these, Mexico (income year 2022, 0.757) is only 0.027 above the 0.73
-line, less than the 90th-percentile two-year change (0.030), so its tier
-could be different with current data. The other four (Australia, Japan,
-Chile, New Zealand) are further from a line than 9 in 10 changes of their
-data's age, though Australia and New Zealand only just.
+change the picture for a country close to a tier line. The two countries
+with data from income year 2022 or earlier (Australia 2020, Japan 2021) have
+a dashed outline. Both are further from a line than 9 in 10 changes of their
+data's age, though only just. **Caveat:** Montenegro (income year 2023,
+0.916) is only 0.016 above the 0.90 line, less than the 90th-percentile
+one-year change (0.025), so its tier could be different with 2024 data.
 (`src/probes/probe_year_mixing.py`.)
 
 ### Why coverage varies by year
@@ -200,7 +199,7 @@ Countries with a value, per income year (yearly views):
 
 | 2002 | 2003 | 2004 | 2005 | 2006-08 | 2009-10 | 2011 | 2012-18 | 2019-23 | 2024 | 2025 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 8 | 16 | 28 | 30 | 33 | 35 | 38 | 41-43 | 39-42 | 32 | 1 |
+| 8 | 16 | 28 | 30 | 33 | 35 | 38 | 41-43 | 40-42 | 38 | 1 |
 
 Mostly the sources:
 
@@ -210,9 +209,9 @@ Mostly the sources:
   Macedonia 2012, Serbia and Montenegro 2013, Albania 2017, Kosovo 2018 (one
   year). Income year = survey year - 1, so income year 2002 has 8 countries.
 - **The latest year is not complete yet.** Income year 2024 (survey 2025) is
-  published for most EU countries, but not yet for Switzerland, Montenegro,
-  North Macedonia or Albania. The OECD database runs 1-3 years behind
-  (income 2023 for most countries, 2020 for Australia, 2021 for Japan).
+  published for all EU countries, but not yet for Switzerland, Montenegro or
+  North Macedonia. The OECD database has income year 2024 for most countries,
+  but 2023 for Israel, 2021 for Japan and 2020 for Australia.
   Income year 2025 has only Costa Rica, so the slider stops at 2024 (Costa
   Rica still shows in the Latest view).
 - **Some OECD countries are covered only every few years:** Australia and
@@ -225,14 +224,18 @@ Mostly the sources:
 And two choices made here, on purpose:
 
 - **The UK is not topped up with OECD values in the yearly views.** The OECD
-  has UK income years 2018-2023, but a country's series never mixes two
+  has UK income years 2018-2024, but a country's series never mixes two
   sources (different methods and year labels). They appear only in the
   Latest view, hatched.
 - **Only the OECD's current income definition is used.** 40 country-years
-  from 2002 onward exist only on older OECD definitions and are left out:
+  from 2002 onward are left out because they follow older OECD definitions:
   mostly before 2012 (USA 2005-2012, Japan 2003-2015 with gaps, Korea
-  2006-2010, Australia and Mexico 3 years each), plus Israel 2011-2022 on a
-  previous definition, so the OECD's current series has one year for Israel.
+  2006-2010, Australia and Mexico 3 years each), plus Israel 2011-2022. The
+  OECD published those Israeli years as "previous definition" in October 2026
+  and by December 2026 had relabelled them "current definition" with exactly
+  the same numbers. A new label does not show that they are comparable with
+  2023, so they stay out until the OECD confirms it
+  (`decisions.OECD_EXCLUDED_YEARS`).
   The definitions split and count income components differently (the OECD
   publishes them as separate series, "income definition until 2011" and
   "since 2012"), so joining them would put a break
