@@ -14,6 +14,7 @@ Also checked:
 Outputs (data/processed/checks/):
 - ratio_eurostat_vs_oecd.csv: every matched pair and its difference
 - ratio_eurostat_vs_oecd_by_country.csv: summary per country
+- ratio_rank_shift.csv: each country's rank by each source, per year
 
 Run after load_eurostat.py and load_oecd.py:
     uv run python src/check_robustness.py
@@ -21,10 +22,11 @@ Run after load_eurostat.py and load_oecd.py:
 
 import pandas as pd
 
+from decisions import SOURCE_UNCERTAINTY
 from sources import PROCESSED_DIR, save_check
 
 CLOSE = 0.01
-ACCEPTABLE = 0.03
+ACCEPTABLE = SOURCE_UNCERTAINTY
 
 
 def match(eurostat, oecd, year_column):
@@ -95,7 +97,7 @@ def main():
     print(f"  over {ACCEPTABLE} ({len(countries_far)}): {', '.join(countries_far)}")
     print(by_country.to_string(index=False))
 
-    print("\nOutlier pairs (over 0.03):")
+    print(f"\nOutlier pairs (over {ACCEPTABLE}):")
     outliers = pairs[pairs["abs_difference"] > ACCEPTABLE]
     print(outliers[["country", "year", "income_year", "value_eurostat", "value_oecd", "difference", "flag_eurostat"]].to_string(index=False))
 

@@ -21,8 +21,6 @@ Run from the project root:
     uv run python src/load_eurostat.py
 """
 
-import pandas as pd
-
 from country_codes import EUROSTAT_TO_ISO3
 from decisions import EUROSTAT_INCOME_YEAR_LAG, SILC_DEFAULT_FIRST_YEAR, SILC_FIRST_YEAR, SOURCE_EUROSTAT
 from layers import combine_flags, eurostat_flag_words, save_layer

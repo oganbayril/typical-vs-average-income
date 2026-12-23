@@ -68,6 +68,13 @@ def discontinued_row(country, latest_eurostat_year, eurostat, oecd):
     return row
 
 
+def near_boundary(value):
+    """Within SOURCE_UNCERTAINTY of any tier boundary (also used by build_map.py)."""
+    # Rounded to the data's 4 decimals: 0.90 - 0.87 is 0.030000000000000027 in
+    # floating point, which would miss a value exactly 0.03 away.
+    return any(round(abs(value - boundary), 4) <= SOURCE_UNCERTAINTY for boundary in TIER_BOUNDARIES)
+
+
 def mark_tier_uncertain(snapshot):
     """Flag OECD values close enough to a tier boundary to switch tier.
 
@@ -76,12 +83,7 @@ def mark_tier_uncertain(snapshot):
     not changed; only the new column and the note.
     """
     snapshot = snapshot.copy()
-    near_boundary = pd.Series(False, index=snapshot.index)
-    for boundary in TIER_BOUNDARIES:
-        # Rounded so that a value exactly 0.03 away counts (same as build_map.near_boundary).
-        distance = (snapshot["value"] - boundary).abs().round(4)
-        near_boundary = near_boundary | (distance <= SOURCE_UNCERTAINTY)
-    snapshot["tier_uncertain"] = near_boundary & (snapshot["source"] == SOURCE_OECD)
+    snapshot["tier_uncertain"] = snapshot["value"].apply(near_boundary) & (snapshot["source"] == SOURCE_OECD)
 
     for index in snapshot.index[snapshot["tier_uncertain"]]:
         note = snapshot.at[index, "note"]

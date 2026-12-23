@@ -63,8 +63,9 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.offline import get_plotlyjs_version
 
-from build_snapshot import source_offset
+from build_snapshot import near_boundary, source_offset
 import data_palette
 import plotly_theme
 from country_codes import EUROSTAT_TO_ISO3, ISO3_NAMES, OECD_MEMBERS_ISO3
@@ -114,7 +115,7 @@ LATEST = "Latest"  # name of the default frame (the snapshot)
 # income year get a dashed outline and an "older data" line in the hover.
 OLDER_AFTER_YEARS = 1
 
-# Natural Earth resolution of the base map (50 = 1:50m, 110 = 1:110m). 110 was
+# Resolution of the base map (50 = 1:50m, 110 = 1:110m). 110 was
 # tried on 2026-10-21: see DATA_NOTES.md M1.
 RESOLUTION = 50
 # The outlines are self-hosted: the CDN's file has no version in its address, so
@@ -296,13 +297,6 @@ def tier_index(value):
         if value >= boundary:
             index += 1
     return index
-
-
-def near_boundary(value):
-    """Within SOURCE_UNCERTAINTY of any tier boundary (same rule as build_snapshot.py)."""
-    # Rounded to the data's 4 decimals: 0.90 - 0.87 is 0.030000000000000027 in
-    # floating point, which would miss a value exactly 0.03 away.
-    return any(round(abs(value - boundary), 4) <= SOURCE_UNCERTAINTY for boundary in TIER_BOUNDARIES)
 
 
 def wrap(text, width=62):
@@ -654,7 +648,7 @@ def build_figure(tables, years):
     return fig, frame_names
 
 
-def check_frames(fig, frame_names, tables):
+def check_frames(fig, frame_names):
     """Stop the build if a frame could put a colour on the wrong tier, drop a
     legend entry, change the view, or draw a country twice."""
     if [frame.name for frame in fig.frames] != frame_names:
@@ -756,6 +750,18 @@ def hatch_defs():
             f'<defs id="hatch-defs">{key}</defs></svg>')
 
 
+def plotly_script():
+    """Plotly's JavaScript for the page: the "geo" bundle (maps only), a third
+    of the size of the full library that Python's plotly brings along. It must be
+    the version Python's plotly was made for, since the figure comes from there."""
+    script = (PAGE_DIR / "plotly-geo.min.js").read_text(encoding="utf-8").strip()
+    version = get_plotlyjs_version()
+    if f"plotly.js (geo - minified) v{version}\n" not in script[:200]:
+        raise ValueError(f"src/page/plotly-geo.min.js is not v{version}: download "
+                         f"https://cdn.plot.ly/plotly-geo-{version}.min.js")
+    return script
+
+
 def key_swatches():
     """Small inline SVGs for the key above the map (hatch, marker, older
     outline), using the page's CSS colours so they follow the theme."""
@@ -830,7 +836,6 @@ def page_script(tables, years, frame_names, snapshot):
         "__LATEST__": json.dumps(LATEST),
         "__OLDER__": json.dumps(older_countries(tables)),
         "__TRACES__": json.dumps(traces),
-        "__GEO_LON__": json.dumps(GEO_LON_RANGE),
         "__GEO_LAT__": json.dumps(GEO_LAT_RANGE),
         "__DEFAULT_FRAME__": json.dumps(LATEST),
         "__FRAMES__": json.dumps(frame_names),
@@ -919,7 +924,7 @@ def latest_table(latest, snapshot):
 
 def page_html(fig, tables, years, frame_names, snapshot, og_version):
     figure_html = fig.to_html(
-        include_plotlyjs=True,
+        include_plotlyjs=False,   # the smaller geo bundle is added below
         full_html=False,
         auto_play=False,
         div_id="map",
@@ -992,6 +997,7 @@ The latest values are also in <a href="#table">a table below the map</a>.</p>
   <span>{marker_swatch} Circle: OECD value within {SOURCE_UNCERTAINTY:g} of a tier line, so its tier may differ under Eurostat's method</span>
   <span>{older_swatch} Dashed outline (latest view): older data, income year {older_before - 1} or earlier</span>
 </div>
+<script>{plotly_script()}</script>
 <div class="map-frame">
 {figure_html}
 </div>
@@ -1144,9 +1150,10 @@ def check_topo_file():
 
 def main():
     check_topo_file()
+    data_palette.check()   # every tier colour and the grey at least 3:1
     tables, years, snapshot, layer = load_tables()
     fig, frame_names = build_figure(tables, years)
-    check_frames(fig, frame_names, tables)
+    check_frames(fig, frame_names)
     check_kosovo_isolated(fig)
 
     SITE_DIR.mkdir(parents=True, exist_ok=True)

@@ -5,7 +5,7 @@
   var views = __VIEWS__;
   var frameNotes = __FRAME_NOTES__;
   var T = __TRACES__;
-  var GEO_LON = __GEO_LON__, GEO_LAT = __GEO_LAT__;
+  var GEO_LAT = __GEO_LAT__;
   var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
   var STORAGE_KEY = "tva-theme";
 

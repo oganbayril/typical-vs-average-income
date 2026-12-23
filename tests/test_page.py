@@ -161,6 +161,7 @@ def test_page_was_rebuilt_after_the_last_code_change():
     html = (SITE / "index.html").read_text(encoding="utf-8")
     assert script in html, "run src/build_map.py"
     assert textwrap.indent(build_map.page_css(), "  ") in html, "run src/build_map.py"
+    assert build_map.plotly_script() in html, "run src/build_map.py"
 
 
 @pytest.mark.parametrize("width", [1280, 390])

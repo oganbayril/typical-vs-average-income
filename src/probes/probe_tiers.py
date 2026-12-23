@@ -20,9 +20,8 @@ Run from the project root:
 import pandas as pd
 
 from probe_common import select  # noqa: F401  (sets up imports and encoding)
+from decisions import SOURCE_UNCERTAINTY as UNCERTAINTY
 from sources import PROCESSED_DIR
-
-UNCERTAINTY = 0.03
 
 # Boundaries are lower edges of the upper tier: value >= boundary goes up.
 SCHEMES = {

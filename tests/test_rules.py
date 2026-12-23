@@ -33,7 +33,7 @@ def test_a_value_on_a_boundary_belongs_to_the_upper_tier(value, tier):
 def test_exactly_003_from_a_boundary_counts_as_near(value, near):
     assert build_map.near_boundary(value) == near
 
-    # The snapshot has its own version of the rule: both must agree.
+    # The snapshot column must follow the same rule.
     snapshot = pd.DataFrame({"country": ["CAN"], "value": [value], "source": ["OECD"], "note": [""]})
     assert build_snapshot.mark_tier_uncertain(snapshot)["tier_uncertain"].iloc[0] == near
 

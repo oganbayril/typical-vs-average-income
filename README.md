@@ -256,7 +256,8 @@ The pre-EU-SILC Eurostat values that are dropped (90 values, income years
 
 ### Base map resolution
 
-The map uses Natural Earth's 1:50m outlines (`RESOLUTION = 50` in
+The map uses Plotly's 1:50m outlines, made from United Nations geodata and
+self-hosted in `site/topo/` (`RESOLUTION = 50` in
 `src/build_map.py`), not the lighter 1:110m. At 1:110m Malta's shape is
 empty, so Malta would disappear from the map despite having data. 1:110m
 would be about 3.7 times faster (Edge, Europe view: a zoom/pan redraw takes

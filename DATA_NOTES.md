@@ -1,6 +1,7 @@
 # Data notes
 
-Source checks for the candidate measures. Verified 2026-10-16 by downloading
+Source checks for the candidate measures. Verified 2026-10-16 (coverage in
+sections 1 and 2 updated 2026-12-23, except WID and How's Life) by downloading
 each dataset (Eurostat, OECD) or reading only the needed files out of the WID
 bulk zip. Scope = same country list as food-housing-spending-share: EU27, EFTA,
 UK, candidates (incl. Kosovo, Bosnia) and all 38 OECD members.
@@ -17,7 +18,7 @@ Year conventions used below:
 |---|---|---|---|---|---|
 | Median income | Eurostat | `ilc_di03` | `statinfo=MED_EI, age=TOTAL, sex=T` | EUR, NAC, **PPS** | 2025 |
 | Mean income | Eurostat | `ilc_di03` | `statinfo=MEAN_EI`, same | EUR, NAC, PPS | 2025 |
-| Median and mean income | OECD | `OECD.WISE.INE,DSD_WISE_IDD@DF_IDD` | `MEASURE=INC_DISP, STATISTICAL_OPERATION=MEDIAN/MEAN, AGE=_T, METHODOLOGY=METH2012, DEFINITION=D_CUR` | `XDC_HH_EQ` (national currency per equivalised household), current prices | 2023 (FIN, SWE, NLD 2024; CRI 2025) |
+| Median and mean income | OECD | `OECD.WISE.INE,DSD_WISE_IDD@DF_IDD` | `MEASURE=INC_DISP, STATISTICAL_OPERATION=MEDIAN/MEAN, AGE=_T, METHODOLOGY=METH2012, DEFINITION=D_CUR` | `XDC_HH_EQ` (national currency per equivalised household), current prices | 2024 (CHE, ISR, NOR 2023; DNK 2022; JPN 2021; AUS 2020; ISL 2019; CRI 2025) |
 | Severe material and social deprivation rate | Eurostat | `ilc_mdsd11` | `age=TOTAL, sex=T, unit=PC` | % of population | 2025 |
 | At-risk-of-poverty rate (60% of median) | Eurostat | `ilc_li02` | `statinfo=MED_EI, rskpovth=B_60, age=TOTAL, sex=T, unit=PC` | % | 2025 |
 | Can't face unexpected expenses | Eurostat | `ilc_mdes04` | `hhcomp=TOTAL, rskpovth=TOTAL, unit=PC` | % | 2025 |
@@ -31,7 +32,8 @@ Other things checked along the way:
 - `ilc_di12` (Gini) is available, 2014-2025.
 - Eurostat flags seen: `b` = break in series, `p` = provisional (LT 2024-25),
   `u` = low reliability (in `mdes04`/`mdes09` sub-cells).
-- OECD IDD flags: `OBS_STATUS=P` (provisional), only NLD 2024 in the series used.
+- OECD IDD flags: `OBS_STATUS=P` (provisional), only NLD 2024 in the series used
+  in October; no flags at all in the December download.
 - WID has its own data-quality grade per observation (0-5, last column
   `data_quality`) and an average per series in the metadata (`avg_quality`).
 
@@ -44,56 +46,56 @@ from an older survey (ECHP) and are left out here (see issue E1).
 
 | Country | Eurostat income `ilc_di03` (survey yr) | MSD `ilc_mdsd11` | SILC set | OECD IDD (income yr) | WID top 10% (avg quality) |
 |---|---|---|---|---|---|
-| Austria | 2003-2025 | 2015-2025 | same | 2007-2023 | 1980-2024 (4.2) |
-| Belgium | 2003-2025 | 2015-2025 | same | 2018-2023 (2003-17 old definition) | (3.5) |
-| Bulgaria | 2006-2025 | 2015-2025 | same | 2006-2023 | (2.8) |
-| Croatia | 2010-2025 | 2015-2025 | same | 2009-2023 | (3.5) |
+| Austria | 2003-2025 | 2015-2025 | same | 2007-2024 | 1980-2024 (4.2) |
+| Belgium | 2003-2025 | 2015-2025 | same | 2018-2024 (2003-17 old definition) | (3.5) |
+| Bulgaria | 2006-2025 | 2015-2025 | same; `mdes04`, `mdes09` from 2005 | 2006-2024 | (2.8) |
+| Croatia | 2010-2025 | 2015-2025 | same | 2009-2024 | (3.5) |
 | Cyprus | 2005-2025 | 2015-2025 | same | — | (3.0) |
-| Czechia | 2005-2025 | 2015-2025 | same | 2004-2023 | (3.6) |
+| Czechia | 2005-2025 | 2015-2025 | same | 2004-2024 | (3.6) |
 | Denmark | 2003-2025 | 2015-2025 | same | 2011-2022 | (3.3) |
-| Estonia | 2004-2025 | 2015-2025 | same | 2013-2023 (2003-12 old) | (3.7) |
+| Estonia | 2004-2025 | 2015-2025 | same | 2013-2024 (2003-12 old) | (3.7) |
 | Finland | 2004-2025 | 2015-2025 | same | 1987-2024 | (3.4) |
-| France | 2004-2025 | 2015-2025 | same | 2020-2023 (2011-20 old) | (4.8) |
-| Germany | 2005-2025 | 2015-2025 | same | 2008, 2011-2023 | (3.5) |
-| Greece | 2003-2025 | 2015-2025 | same | 2003-2023 | (3.7) |
-| Hungary | 2005-2025 | 2015-2025 | same | 2004-2017, 2023 | (2.8) |
-| Ireland | 2003-2025 | 2015-2025 | same | 2003-2023 | (3.6) |
-| Italy | 2004-2025 | 2015-2025 | same | 2003-2023 | (3.8) |
-| Latvia | 2005-2025 | 2015-2025 | same | 2004-2023 | (3.0) |
-| Lithuania | 2005-2025 | 2015-2025 | same | 2004-2023 | (3.0) |
-| Luxembourg | 2003-2025 | 2015-2025 | same | 2015-2023 (2003-14 old) | (3.4) |
+| France | 2004-2025 | 2015-2025 | same | 2020-2024 (2011-20 old) | (4.8) |
+| Germany | 2005-2025 | 2015-2025 | same | 2008, 2011-2024 | (3.5) |
+| Greece | 2003-2025 | 2015-2025 | same | 2003-2024 | (3.7) |
+| Hungary | 2005-2025 | 2015-2025 | same | 2004-2024 | (2.8) |
+| Ireland | 2003-2025 | 2015-2025 | same | 2003-2024 | (3.6) |
+| Italy | 2004-2025 | 2015-2025 | same | 2003-2024 | (3.8) |
+| Latvia | 2005-2025 | 2015-2025 | same | 2004-2024 | (3.0) |
+| Lithuania | 2005-2025 | 2015-2025 | same | 2004-2024 | (3.0) |
+| Luxembourg | 2003-2025 | 2015-2025 | same | 2015-2024 (2003-14 old) | (3.4) |
 | Malta | 2005-2025 | 2015-2025 | same | — | (2.5) |
-| Netherlands | 2005-2025 | 2015-2025 | same | 2011-2024 (2024 provisional) | (3.6) |
-| Poland | 2005-2025 | 2015-2025 | same | 2005-2023 | (3.6) |
-| Portugal | 2004-2025 | 2015-2025 | same | 2003-2023 | (3.6) |
-| Romania | 2007-2025 | 2015-2025 | same | 2006-2023 | (3.0) |
-| Slovakia | 2005-2025 | 2015-2025 | same | 2004-2023 | (3.0) |
-| Slovenia | 2005-2025 | 2015-2025 | same | 2004-2023 | (3.4) |
-| Spain | 2004-2025 | 2015-2025 | same | 2007-2023 (2003-06 old) | (3.5) |
+| Netherlands | 2005-2025 | 2015-2025 | same | 2011-2024 | (3.6) |
+| Poland | 2005-2025 | 2015-2025 | same | 2005-2024 | (3.6) |
+| Portugal | 2004-2025 | 2015-2025 | same | 2003-2024 | (3.6) |
+| Romania | 2007-2025 | 2015-2025 | same | 2006-2024 | (3.0) |
+| Slovakia | 2005-2025 | 2015-2025 | same | 2004-2024 | (3.0) |
+| Slovenia | 2005-2025 | 2015-2025 | same | 2004-2024 | (3.4) |
+| Spain | 2004-2025 | 2015-2025 | same | 2007-2024 (2003-06 old) | (3.5) |
 | Sweden | 2004-2025 | 2015-2025 | same | 2013-2024 | (3.5) |
 | Iceland | 2004-2020 | 2015-2020 | same | 2003-2019 | (3.3) |
 | Liechtenstein | — | — | — | — | (0.0, no own data) |
 | Norway | 2003-2025 | 2015-2025, no 2016 | same | 2004, 2008-2023 | (3.4) |
 | Switzerland | 2007-2024 | 2015-2024 | same | 2006-2023 | (3.5) |
-| United Kingdom | 2005-2018 | 2015-2018 | same | 2002-2023 | (3.4) |
-| Albania | 2017-2023 | 2017-2023 | same (`li02` to 2024) | — | (2.3) |
+| United Kingdom | 2005-2018 | 2015-2018 | same | 2002-2024 | (3.4) |
+| Albania | 2017-2025 | 2017-2025 | same | — | (2.3) |
 | Bosnia and Herzegovina | — | — | — | — | (2.2) |
 | Kosovo | 2018 only | — | 2018 (`li02` 2018-19) | — | (2.1, WID code `KS`) |
 | Montenegro | 2013-2024 | 2015-2024 | same | — | (1.0) |
 | North Macedonia | 2012-2024 | 2015-2024 | 2010-2024 | — | (1.0) |
 | Serbia | 2013-2025 | 2015-2025, no 2016 | same | — | (3.0) |
-| Türkiye | 2006-2025 | 2017-2025 | same; `mdes04` no 2010, `mdes09` no 2010, 2019 | 2011-2015, 2017-2022 | (2.8) |
+| Türkiye | 2006-2025 | 2017-2025 | same; `mdes04` no 2010, `mdes09` no 2010, 2019 | 2011-2015, 2017-2024 | (2.8) |
 | Australia | — | — | — | 2012-2020, every 2 yrs | (5.0) |
-| Canada | — | — | (How's Life: 2018, 2021) | 1976-2023 | (5.0) |
-| Chile | — | — | — | 2009-2022, 7 yrs | (2.6) |
+| Canada | — | — | (How's Life: 2018, 2021) | 1976-2024 | (5.0) |
+| Chile | — | — | — | 2009-2024, 8 yrs | (2.6) |
 | Colombia | — | — | — | **— (not in IDD)** | (3.1) |
 | Costa Rica | — | — | — | 2010-2025 | (3.9) |
-| Israel | — | — | — | 2023 only (2011-22 old) | (1.9) |
+| Israel | — | — | — | 2023 only (2011-22 left out, see U2) | (1.9) |
 | Japan | — | — | — | 2018, 2021 | (1.4) |
-| Mexico | — | — | (How's Life: 2021) | 2012-2022, every 2 yrs | (2.5) |
-| New Zealand | — | — | (How's Life: 2008-21, 7 yrs) | 2006-2022 | (4.9) |
-| South Korea | — | — | — | 2011-2023 | (3.4) |
-| United States | — | — | — | 2013-2023 | (5.0) |
+| Mexico | — | — | (How's Life: 2021) | 2012-2024, every 2 yrs | (2.5) |
+| New Zealand | — | — | (How's Life: 2008-21, 7 yrs) | 2006-2024 | (4.9) |
+| South Korea | — | — | — | 2011-2024 | (3.4) |
+| United States | — | — | — | 2013-2024 | (5.0) |
 
 WID covers every country listed for 1980-2024 (it imputes where it lacks
 data, which is why the quality grade matters). The latest year (2024) is
@@ -154,10 +156,10 @@ share. Other caveats:
 **E8. Gaps in the country list.**
 - Bosnia and Herzegovina and Liechtenstein: no Eurostat or OECD data.
 - Kosovo: Eurostat 2018 only.
-- UK: Eurostat stops in 2018; OECD runs to 2023.
+- UK: Eurostat stops in 2018; OECD runs to 2024.
 - Iceland: Eurostat stops in 2020.
 - Colombia: not in OECD IDD.
-- Japan: 2 IDD years; Israel: 1 IDD year on the current definition.
+- Japan: 2 IDD years; Israel: 1 IDD year used (see U2).
 
 **E9. Currency switch.** OECD reports Bulgaria in EUR (Eurostat NAC 9,020 vs
 OECD 5,234 for the same year). This is fine for ratios, but watch for it if
@@ -336,11 +338,24 @@ per screen frame. Measured: 1 run on load, 0 extra runs over 60 hover moves
 and a wheel zoom, +1 for a view preset, +1 for a theme change (four restyles
 coalesced into one).
 
+**M3. Map files (2026-12-23).**
+- The outlines are self-hosted (`site/topo/world_50m.json`). Before, the page
+  loaded them from Plotly's CDN, and the map was blank when that failed. The
+  CDN's file has no version in its address and does change: the copy taken on
+  2026-12-23 differs slightly from the one released with plotly.js 4.1.1 (a few
+  outline points in 33 countries, same country codes).
+- Source of the outlines: United Nations geodata for countries and coastlines,
+  since plotly.js 3.1 (Natural Earth before).
+- The page uses plotly.js's "geo" bundle (maps only) instead of the full
+  library: 5.2 MB to 1.8 MB,
+  or 1.51 MB to 0.50 MB compressed.
+
 ## 8. OECD data refresh (2026-12-23)
 
-Sections 1-7 describe the October 2026 downloads and are left as written. The
-Eurostat layers did not change in a new download on 2026-12-23. (Albania now
-runs to survey year 2025; the matrix in section 2 still says 2023.)
+Coverage in sections 1 and 2 was updated to this download. The checks and
+decisions in sections 3-7 describe the October 2026 data and are left as
+written, as the evidence behind each decision. U3 repeats the ones that matter.
+The Eurostat layers did not change in a new download on 2026-12-23.
 
 **U1. What changed in the OECD data** (OECD-sourced values on the map):
 - New: income year 2024 for CAN, CHL, KOR, MEX, NZL and USA, and 2023 for NZL.
