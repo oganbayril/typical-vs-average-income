@@ -28,7 +28,9 @@ face an unexpected expense, and difficulty making ends meet.
 
 ## Data
 
-All figures are official statistics.
+All figures are official statistics. The Eurostat data was downloaded on
+29 December 2026, the OECD data on 23 December 2026. Both revise their figures,
+so later releases can differ.
 
 | Source | Dataset | Used for |
 |---|---|---|
@@ -318,3 +320,18 @@ Rebuild the page first, and run them after every data refresh.
 The probes used to check the sources are in [src/probes/](src/probes/).
 
 Processed data is committed (`data/processed/`); raw downloads are not.
+
+## Licence and sources
+
+The code is under the [MIT License](LICENSE). The data is not: it belongs to
+the sources and stays under their terms. The ratios, tiers and notes were
+calculated in this project from the published figures; the sources did not
+review or endorse them.
+
+- Eurostat, `ilc_di03`, `ilc_mdsd11`, `ilc_li02`, `ilc_mdes04`, `ilc_mdes09`
+  ([copyright notice](https://ec.europa.eu/eurostat/help/copyright-notice))
+- OECD Data Explorer, Income Distribution Database, `DSD_WISE_IDD@DF_IDD`
+  ([terms and conditions](https://www.oecd.org/en/about/terms-conditions.html))
+
+The fonts in `site/fonts/` are under the SIL Open Font License, Plotly.js is
+under the MIT License.

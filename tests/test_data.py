@@ -5,7 +5,7 @@ import pytest
 
 import build_map
 import check_robustness
-from decisions import EUROSTAT_DISCONTINUED, OECD_EXTENSION, OECD_OWN_SURVEY, PROJECT_FLAGS
+from decisions import DATA_DOWNLOADED, EUROSTAT_DISCONTINUED, OECD_EXTENSION, OECD_OWN_SURVEY, PROJECT_FLAGS
 from sources import PROCESSED_DIR, PROJECT_ROOT
 
 HEADLINE = "layer_median_mean_ratio.csv"
@@ -73,6 +73,11 @@ def test_no_hover_contradicts_its_tier():
             percent = round(row["value"] * 100)
             same_tier = build_map.tier_index(percent / 100) == build_map.tier_index(row["value"])
             assert same_tier or f"just under {percent}%" in row["hover"], f"{row['iso3']} {name}"
+
+
+def test_readme_gives_the_same_download_dates_as_the_page():
+    readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    assert all(date in readme for date in DATA_DOWNLOADED.values())
 
 
 def test_table_shows_the_same_values_as_the_map():

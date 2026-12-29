@@ -7,7 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "kaleido>=1.5.0",
     "pandas>=3.0.6",
-    "plotly>=7.1.0",
+    "plotly==7.1.0", # exact: the page script uses Plotly internals; test the page before changing it
     "requests>=2.34.2",
 ]
 

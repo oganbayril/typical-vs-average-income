@@ -101,13 +101,14 @@ WID covers every country listed for 1980-2024 (it imputes where it lacks
 data, which is why the quality grade matters). The latest year (2024) is
 graded 1 (projection) for DE, MT, KS and CO, but not for TR (3) or US (5).
 
-Break flags (`b`) in `ilc_di03` since 2005: AT 2008, BE 2019, BG 2016,
-CY 2008, DE 2020, DK 2011/2020, EE 2014, FR 2008/2020/2022, HR 2023/2024,
+Break flags (`b`) in `ilc_di03` since 2006: AT 2008, BE 2019, BG 2016,
+CY 2008, DE 2020, DK 2011/2020, EE 2014, ES 2008, FR 2008/2020/2022, HR 2023/2024,
 HU 2019, IE 2019/2020, LU 2016/2020/2021/2022/2025, NL 2016, SE 2008, SK 2025,
 CH 2014, NO 2021/2023, UK 2012/2017, MK 2021. Most also show up in the other
 SILC datasets. `ilc_mdsd11` has fewer: DE 2020, FR 2020/2022, HU 2019,
 IE 2019/2020, LU 2020-22/2025, NO 2021, MK 2021. No break flags for Türkiye in
-any dataset checked.
+any dataset checked. The 13 flags from 2003-2005 are left out of this list: each marks
+a country's first EU-SILC year. (Corrected 2026-12-29: ES 2008 was missing.)
 
 ## 3. Issues
 
@@ -437,7 +438,8 @@ no break flag. The hover note now gives this reason instead of the relabelling.
 
 ## 10. Points not documented before (2026-12-29)
 
-No value or tier changed. The only change in the data files is the flag in N3.
+No value or tier changed. The only change in the data files is the flag in N3. The
+Eurostat layers were downloaded again that day and did not change either.
 "OECD source list" is the document named in section 9.
 
 **N1. Japan: the OECD does not vouch for the mean.** The source list says: "Median

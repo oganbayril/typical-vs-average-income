@@ -9,6 +9,10 @@ Background and evidence for each: DATA_NOTES.md and the README's
 SOURCE_EUROSTAT = "Eurostat"
 SOURCE_OECD = "OECD"
 
+# When the data in data/processed/ was downloaded. Shown on the page and in the
+# README, because the sources revise their figures: update both after a download.
+DATA_DOWNLOADED = {SOURCE_EUROSTAT: "29 December 2026", SOURCE_OECD: "23 December 2026"}
+
 # The headline (median/mean ratio) comes from Eurostat ilc_di03 only. OECD
 # fills in only OECD members with no Eurostat income data at all. A country
 # never gets a series made of both sources (no splicing, no averaging):

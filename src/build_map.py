@@ -71,6 +71,7 @@ import data_palette
 import plotly_theme
 from country_codes import EUROSTAT_TO_ISO3, ISO3_NAMES, OECD_MEMBERS_ISO3
 from decisions import (
+    DATA_DOWNLOADED,
     EUROSTAT_DISCONTINUED,
     MAP_FIRST_INCOME_YEAR,
     SOURCE_EUROSTAT,
@@ -1066,7 +1067,8 @@ The latest values are also in <a href="#table">a table below the map</a>.</p>
       colour and data. Kosovo's own value is in the data download.</li>
   <li>Scroll to zoom; drag to move once zoomed in. World and Europe reset the view. Small
       countries (Malta, Luxembourg, Cyprus) are a few pixels wide: zoom in and hover.</li>
-  <li>Official statistics from Eurostat and the OECD. Data:
+  <li>Official statistics from Eurostat (downloaded {DATA_DOWNLOADED[SOURCE_EUROSTAT]}) and the OECD
+      ({DATA_DOWNLOADED[SOURCE_OECD]}). Both revise their figures, so later releases can differ. Data:
       <a href="snapshot_median_mean_ratio.csv" download>latest view (CSV)</a>,
       <a href="layer_median_mean_ratio.csv" download>all years (CSV)</a>.
       <a href="{REPO_URL}" data-source-link>Source code</a> (method and data decisions included).</li>
