@@ -88,13 +88,25 @@ Eurostat series has ended, it shows the OECD value if that is newer
 3. **Year labels differ by one.** Eurostat labels by survey year, the OECD by
    income year. OECD years are shifted +1. Checked: the shifted pairs match
    better (mean absolute difference 0.009) than unshifted ones (0.013).
-4. **The ratio depends somewhat on the source.** Where both sources cover a
-   country (458 country-years, 27 countries), the OECD ratio is within 0.01
-   of Eurostat's in 72% of cases and within 0.03 in 96% (median difference
-   0.006, largest 0.062). In rankings, a country moves 1 place at the median
-   and up to 4 places in 9 cases out of 10. The Netherlands, the UK and
-   Sweden differ systematically (OECD 0.02-0.04 lower), so OECD-extension
-   values should be read as ±0.03 against the Eurostat countries.
+4. **The ratio depends somewhat on the source.** Both sources cover 27
+   countries (458 country-years). In 19 of them the OECD uses the same survey
+   as Eurostat (EU-SILC), so the close agreement there (99% within 0.03) says
+   little about the countries the map takes from the OECD: those all have a
+   survey of their own. The fair test is the other 8 countries, where the OECD
+   also uses a different survey:
+
+   | OECD source | Country-years | Within 0.01 | Within 0.03 | Median difference | Largest |
+   |---|---|---|---|---|---|
+   | EU-SILC (19 countries) | 347 | 80% | 99% | 0.005 | 0.033 |
+   | A different survey (8 countries) | 111 | 47% | 84% | 0.011 | 0.062 |
+
+   So read OECD values as about ±0.03 against the Eurostat countries, with
+   about 1 in 6 further off. The Netherlands, the UK and Sweden differ
+   systematically (OECD 0.02-0.04 lower). In rankings over all 27 countries, a
+   country moves 1 place at the median and up to 4 places in 9 cases out of 10.
+   The OECD's survey per country is in its
+   [source list](https://oecd.org/content/dam/oecd/en/data/datasets/income-and-wealth-distribution-databases/idd-metadata-sources-and-income-years.pdf)
+   (December 2026).
    Details: `data/processed/checks/ratio_eurostat_vs_oecd*.csv`.
 5. **The spread is narrow.** In the latest-year snapshot, 38 of 45
    countries sit between 0.83 and 0.94, and 25 of them within 0.836-0.890. Small differences (0.01-0.02) move countries several
@@ -191,8 +203,8 @@ countries and years:
 | 4 | 0.012 | 0.039 |
 
 A value one year older than most typically differs by less than 0.01. Even at
-four years old, 9 in 10 values have moved less than 0.04, about the same as
-the difference between Eurostat and OECD (±0.03). So an older value can only
+four years old, 9 in 10 values have moved less than 0.04, about as much as
+Eurostat and the OECD differ when their surveys differ (9 in 10 within 0.043). So an older value can only
 change the picture for a country close to a tier line. The two countries
 with data from income year 2022 or earlier (Australia 2020, Japan 2021) have
 a dashed outline. Both are further from a line than 9 in 10 changes of their
@@ -223,7 +235,9 @@ Mostly the sources:
   Income year 2025 has only Costa Rica, so the slider stops at 2024 (Costa
   Rica still shows in the Latest view).
 - **Some OECD countries are covered only every few years:** Australia and
-  Mexico every 2 years, Chile every 2-3, Japan 2 years in total.
+  Mexico every 2 years, Chile every 2-3, Japan every 3 (only 2018 and 2021 are
+  on the current definition). Australia has nothing after 2020 because its
+  statistics office did not release its 2023-24 survey (DATA_NOTES V2).
 - **Some series stop or never start:** the UK left EU-SILC after Brexit
   (last income year 2017), Iceland's Eurostat series ends in 2019, Colombia
   is not in the OECD database, and Bosnia and Herzegovina and Liechtenstein
@@ -241,9 +255,9 @@ And two choices made here, on purpose:
   2006-2010, Australia and Mexico 3 years each), plus Israel 2011-2022. The
   OECD published those Israeli years as "previous definition" in October 2026
   and by December 2026 had relabelled them "current definition" with exactly
-  the same numbers. A new label does not show that they are comparable with
-  2023, so they stay out until the OECD confirms it
-  (`decisions.OECD_EXCLUDED_YEARS`).
+  the same numbers. The OECD's own source list says that after method changes
+  in 2019 and 2023 Israel's data are "not strictly comparable to earlier
+  years", so only 2023 is used (`decisions.OECD_EXCLUDED_YEARS`).
   The definitions split and count income components differently (the OECD
   publishes them as separate series, "income definition until 2011" and
   "since 2012"), so joining them would put a break

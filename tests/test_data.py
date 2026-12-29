@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 import build_map
-from decisions import EUROSTAT_DISCONTINUED, OECD_EXTENSION
+from decisions import EUROSTAT_DISCONTINUED, OECD_EXTENSION, OECD_OWN_SURVEY
 from sources import PROCESSED_DIR, PROJECT_ROOT
 
 HEADLINE = "layer_median_mean_ratio.csv"
@@ -22,6 +22,10 @@ def test_each_country_has_one_source():
 def test_oecd_fills_in_exactly_the_decided_countries():
     headline = read(HEADLINE)
     assert set(headline.loc[headline["source"] == "OECD", "country"]) == OECD_EXTENSION
+
+
+def test_countries_with_their_own_oecd_survey_have_both_sources():
+    assert OECD_OWN_SURVEY <= set(read("eurostat_ratio.csv")["country"]) & set(read("oecd_ratio.csv")["country"])
 
 
 @pytest.mark.parametrize("path", sorted(PROCESSED_DIR.glob("layer_*.csv")), ids=lambda path: path.stem)

@@ -373,7 +373,8 @@ against 8.6% and 9.3% the year before, which suggests a break. The OECD flags
 none. The ratio barely moves (0.870 to 0.872). Not known: whether the old label
 or the new one is right. The project uses one definition per series, so the
 years stay out (`decisions.OECD_EXCLUDED_YEARS`) until the OECD confirms they
-are comparable. The latest view is not affected.
+are comparable. The latest view is not affected. **Answered 2026-12-29: they are
+not, see V3.**
 
 **U3. Earlier checks, repeated:**
 - Year shift: mean absolute difference 0.0089 shifted (458 pairs), 0.0135
@@ -384,3 +385,50 @@ are comparable. The latest view is not affected.
   that splits the central cluster (FIN 0.890 to NLD 0.907). Scheme B is kept.
 - Older data (income 2022 or earlier): only AUS and JPN are left. MNE (2023,
   0.916) is close enough to 0.90 that a typical one-year change could move it.
+
+## 9. Corrections after a review (2026-12-29)
+
+No value, tier or flag changed; only explanations did. Main evidence for V1 and
+V3: OECD, "Metadata on OECD Income Distribution Database (IDD)", version December
+2026
+(https://oecd.org/content/dam/oecd/en/data/datasets/income-and-wealth-distribution-databases/idd-metadata-sources-and-income-years.pdf).
+It lists the survey behind each country's figures.
+
+**V1. "Within ±0.03 in 96% of cases" was too optimistic for the OECD countries.**
+For 19 of the 27 countries in the comparison (R2, U3) the OECD uses EU-SILC, the
+survey Eurostat uses. Those pairs mostly test the equivalence scale, not the
+survey. All ten extension countries and the UK have a national survey, so the fair
+comparison is the 8 countries where the OECD also uses a national survey or
+register (DEU, DNK, FIN, FRA, GBR, NLD, NOR, SWE; `decisions.OECD_OWN_SURVEY`):
+
+| OECD source | Pairs | Within 0.01 | Within 0.03 | Median | 90th pct | Max |
+|---|---|---|---|---|---|---|
+| EU-SILC (19 countries) | 347 | 80% | 99% | 0.0050 | 0.0143 | 0.0331 |
+| A different survey (8 countries) | 111 | 47% | 84% | 0.0109 | 0.0428 | 0.0622 |
+
+- The page, the hover note and the README now say 84%. The page and the note
+  calculate it from the data (`check_robustness.own_survey_agreement`).
+- The circle rule stays at ±0.03. At ±0.05 all 11 OECD values in the latest view
+  would get a circle, which would no longer tell countries apart.
+- Still a rough guide: it rests on 8 European countries, and all 18 differences over
+  0.03 come from three of them (GBR 10, NLD 6, SWE 2).
+
+**V2. "Not published yet" was wrong for Australia and Japan.** The yearly views said
+this for Australia 2021-2024 and Japan 2022-2024.
+- Japan: the OECD has a value only every three years (2006, 2009, 2012, 2015, 2018,
+  2021), so 2022 and 2023 will never come.
+- Australia: the statistics office (ABS) did not release its 2023-24 survey because
+  of problems with the questionnaire and data collection. The next results, for
+  2025-26, are expected from mid-2027. Source: ABS media statement "Survey of Income
+  and Housing results will not be released"
+  (https://www.abs.gov.au/media-centre/media-statements/survey-income-and-housing-results-will-not-be-released),
+  read through search results on 2026-12-29 because the page itself was down. The ABS
+  website is expected back on 4 January 2027: check the statement then.
+- The hover now says "only every few years" for any series that skips years, and
+  Australia has its own note (`build_map.COUNTRY_NOTES`).
+
+**V3. Israel: the OECD confirms the years are not comparable** (answers U2). The
+source list says: "In 2019 and 2023 several methodological changes were implemented
+in HES and data are not strictly comparable to earlier years." (HES is Israel's
+household expenditure survey.) So leaving out 2011-2022 was right. The API still has
+no break flag. The hover note now gives this reason instead of the relabelling.

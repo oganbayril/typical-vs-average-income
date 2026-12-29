@@ -5,6 +5,10 @@ For every country and year where both Eurostat and the OECD have a ratio
 This does not change any layer; it measures how far an OECD-extension value
 could sit from where Eurostat would have put it.
 
+The result is also split by survey: for 19 of the 27 countries the OECD uses the
+same survey as Eurostat (EU-SILC), so agreement there says little about the
+extension countries, which all have surveys of their own.
+
 Also checked:
 - The year shift itself: the same comparison without the shift. If the
   unshifted pairs matched better, the shift decision would be wrong.
@@ -22,7 +26,7 @@ Run after load_eurostat.py and load_oecd.py:
 
 import pandas as pd
 
-from decisions import SOURCE_UNCERTAINTY
+from decisions import OECD_OWN_SURVEY, SOURCE_UNCERTAINTY
 from sources import PROCESSED_DIR, save_check
 
 CLOSE = 0.01
@@ -38,6 +42,16 @@ def match(eurostat, oecd, year_column):
     pairs["difference"] = (pairs["value_oecd"] - pairs["value_eurostat"]).round(4)
     pairs["abs_difference"] = pairs["difference"].abs()
     return pairs
+
+
+def own_survey_agreement(eurostat, oecd):
+    """Share of matched years within ACCEPTABLE where the OECD uses its own survey.
+
+    This is the number quoted on the map for OECD values (decisions.OECD_OWN_SURVEY).
+    """
+    pairs = match(eurostat, oecd, "year")
+    own_survey = pairs[pairs["country"].isin(OECD_OWN_SURVEY)]
+    return (own_survey["abs_difference"] <= ACCEPTABLE).mean()
 
 
 def rank_shifts(pairs):
@@ -87,6 +101,14 @@ def main():
     print("  percentiles of absolute difference:")
     print(pairs["abs_difference"].quantile([0.5, 0.9, 0.95, 1.0]).round(4).to_string())
     print(f"  mean signed difference (OECD - Eurostat): {pairs['difference'].mean():+.4f}")
+
+    print("\nSplit by the survey the OECD uses:")
+    own_survey = pairs["country"].isin(OECD_OWN_SURVEY)
+    for label, group in [("same survey (EU-SILC)", pairs[~own_survey]), ("a different survey", pairs[own_survey])]:
+        difference = group["abs_difference"]
+        print(f"  {label}: {len(group)} pairs, {group['country'].nunique()} countries, "
+              f"within {CLOSE} {(difference <= CLOSE).mean():.0%}, within {ACCEPTABLE} {(difference <= ACCEPTABLE).mean():.0%}, "
+              f"median {difference.median():.4f}, 90th percentile {difference.quantile(0.9):.4f}, max {difference.max():.4f}")
 
     print("\nPer country, average absolute difference:")
     countries_close = by_country[by_country["mean_abs_difference"] <= CLOSE]["country"].tolist()

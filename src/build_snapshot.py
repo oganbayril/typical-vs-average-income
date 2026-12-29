@@ -20,6 +20,7 @@ Run after build_headline.py:
 
 import pandas as pd
 
+from check_robustness import own_survey_agreement
 from decisions import (
     EUROSTAT_DISCONTINUED,
     MAP_FIRST_INCOME_YEAR,
@@ -32,10 +33,14 @@ from sources import PROCESSED_DIR, save_processed
 
 TIER_UNCERTAIN_NOTE = "Tier may differ under Eurostat's method."
 
-OECD_EXTENSION_NOTE = (
-    "OECD Income Distribution Database, not Eurostat: a different method. "
-    "Where both sources exist, they usually agree within ±0.03."
-)
+
+def oecd_extension_note(eurostat, oecd):
+    """Hover note for the countries only the OECD covers. The share comes from the
+    countries where the two sources use different surveys, as they do here."""
+    share = own_survey_agreement(eurostat, oecd)
+    return ("OECD Income Distribution Database, not Eurostat: a different survey and method. "
+            f"Where both sources cover a country with different surveys, {share:.0%} of values "
+            f"agree within ±{SOURCE_UNCERTAINTY:g}.")
 
 
 def source_offset(country, eurostat, oecd):
@@ -99,6 +104,7 @@ def main():
     eurostat = pd.read_csv(PROCESSED_DIR / "eurostat_ratio.csv", keep_default_na=False)
     oecd = pd.read_csv(PROCESSED_DIR / "oecd_ratio.csv", keep_default_na=False)
 
+    extension_note = oecd_extension_note(eurostat, oecd)
     rows = []
     for country, series in headline.groupby("country"):
         latest = series.sort_values("year").iloc[[-1]].copy()
@@ -108,7 +114,7 @@ def main():
                 rows.append(replacement)
             continue
         if latest["source"].iloc[0] == SOURCE_OECD:
-            latest["note"] = OECD_EXTENSION_NOTE
+            latest["note"] = extension_note
         else:
             latest["note"] = ""
         rows.append(latest)

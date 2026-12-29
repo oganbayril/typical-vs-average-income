@@ -66,6 +66,7 @@ import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs_version
 
 from build_snapshot import near_boundary, source_offset
+from check_robustness import own_survey_agreement
 import data_palette
 import plotly_theme
 from country_codes import EUROSTAT_TO_ISO3, ISO3_NAMES, OECD_MEMBERS_ISO3
@@ -281,10 +282,12 @@ NEVER_COVERED = {
 
 # Extra hover line for a country, in every view (with or without a value).
 COUNTRY_NOTES = {
-    # Relabelled by the OECD without any change in the numbers, so left out
-    # (decisions.OECD_EXCLUDED_YEARS, DATA_NOTES.md section 8).
-    "ISR": ("Only 2023 is shown for Israel. The OECD now lists 2011-2022 as the same "
-            "definition, but with the figures it published under an older one."),
+    # DATA_NOTES.md V2.
+    "AUS": ("Nothing newer than 2020: Australia's statistics office did not release "
+            "its 2023-24 income survey."),
+    # decisions.OECD_EXCLUDED_YEARS, DATA_NOTES.md V3.
+    "ISR": ("Only 2023 is shown for Israel: the OECD says that method changes make it "
+            "not strictly comparable with earlier years."),
 }
 
 
@@ -358,6 +361,11 @@ def no_data_reason(iso3, frame, series_by_country):
             reason = f"No {source} value for this year (data for income year {first} only)."
         elif int(frame) < first:
             reason = f"No {source} value yet: this country's series starts with income year {first}."
+        elif int(frame) > last and len(series) < last - first + 1:
+            # The series skips years (Japan has one every three), so a value for
+            # this year may never come: "not published yet" would be wrong.
+            reason = (f"No {source} value for this year: this country has one only every few years, "
+                      f"the latest for income year {last}.")
         elif int(frame) > last:
             reason = f"Not published yet: the latest {source} value is for income year {last}."
         else:
@@ -943,6 +951,7 @@ def page_html(fig, tables, years, frame_names, snapshot, og_version):
     older = snapshot[snapshot["income_year"] < older_before].sort_values("income_year")
     older_text = ", ".join(f"{ISO3_NAMES[c]} {y}" for c, y in zip(older["country"], older["income_year"]))
     changes = change_summary(eurostat)
+    own_survey_share = own_survey_agreement(eurostat, oecd)
     lines_text = " and ".join(f"{b:.2f}" for b in TIER_BOUNDARIES[:-1])
     return f"""<!doctype html>
 <html lang="en">
@@ -1013,10 +1022,12 @@ The latest values are also in <a href="#table">a table below the map</a>.</p>
   <li><strong>Sources.</strong> European countries: Eurostat (EU-SILC survey). Non-European OECD
       members: the OECD Income Distribution Database, hatched. Each country's series comes from
       one source only; the two are never combined.</li>
-  <li><strong>The sources differ in method</strong> (how income is adjusted for household size,
-      and how years are labelled). Where both cover the same country and year, their ratios agree
-      within ±{SOURCE_UNCERTAINTY:g} in 96% of cases. OECD values that close to a tier line are
-      marked with a circle.</li>
+  <li><strong>The sources differ in method</strong> (which survey is used, how income is adjusted
+      for household size, and how years are labelled). Every hatched country has a survey of its
+      own. In the European countries where the OECD also uses a different survey from Eurostat,
+      the two ratios agree within ±{SOURCE_UNCERTAINTY:g} in {own_survey_share:.0%} of cases. OECD values that
+      close to a tier line are marked with a circle. Some differences are larger, so the tier of an
+      OECD value without a circle is not certain either.</li>
   <li><strong>United Kingdom.</strong> Eurostat stopped covering the UK after income year 2017, so
       the latest view shows the OECD value (hatched). For the UK the OECD ratio is
       {uk_offset_text(eurostat, oecd)}

@@ -23,9 +23,10 @@ OECD_EXTENSION = {"AUS", "CAN", "CHL", "CRI", "ISR", "JPN", "KOR", "MEX", "NZL",
 
 # OECD income years left out although the OECD labels them "current definition"
 # (first and last year, per country). Israel 2011-2022 was published as "previous
-# definition" in October 2026 and relabelled by 2026-12-23 with the same numbers,
-# so nothing shows that these years are comparable with 2023. Remove this if the
-# OECD confirms that they are. Evidence: DATA_NOTES.md section 8.
+# definition" in October 2026 and relabelled by 2026-12-23 with the same numbers.
+# The OECD's own source list (December 2026) says that after method changes in 2019
+# and 2023 Israel's data are "not strictly comparable to earlier years", so only
+# 2023 is used. Evidence: DATA_NOTES.md U2 and V3.
 OECD_EXCLUDED_YEARS = {"ISR": (2011, 2022)}
 
 # Countries whose Eurostat series has ended (UK after 2018 because of Brexit;
@@ -43,10 +44,19 @@ EUROSTAT_DISCONTINUED = {"GBR", "ISL", "XKX"}
 # widest gap between neighbouring countries available at that level.
 TIER_BOUNDARIES = [0.73, 0.82, 0.90]
 
-# Eurostat and OECD ratios for the same country usually agree within this
-# (96% of matched years, check_robustness.py). An OECD-sourced country this
-# close to a boundary could be in another tier on Eurostat's method.
+# How far an OECD ratio can easily be from Eurostat's for the same country and
+# year. An OECD-sourced country this close to a boundary could be in another tier
+# on Eurostat's method. A guide, not a limit: where the two sources use different
+# surveys, 84% of matched years are within it (check_robustness.py, DATA_NOTES.md V1).
 SOURCE_UNCERTAINTY = 0.03
+
+# Countries with both sources where the OECD uses a national survey or register
+# instead of Eurostat's survey (EU-SILC). For the other 19 the OECD uses EU-SILC
+# too, so the sources agree almost by construction. The countries the map takes
+# from the OECD all have national surveys, so only these eight show how far such
+# a value can be from Eurostat's. From the OECD's source list (December 2026),
+# link in DATA_NOTES.md section 9.
+OECD_OWN_SURVEY = {"DEU", "DNK", "FIN", "FRA", "GBR", "NLD", "NOR", "SWE"}
 
 # --- Years -------------------------------------------------------------------
 

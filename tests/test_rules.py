@@ -6,6 +6,7 @@ import pytest
 import build_headline
 import build_map
 import build_snapshot
+import check_robustness
 import layers
 import load_oecd
 from decisions import OECD_EXTENSION
@@ -56,6 +57,17 @@ def test_hover_percentage_does_not_contradict_the_tier(value, share, tier):
     hover = build_map.value_hover(row, "Austria", uncertain=False, older=False)
     assert f"The typical person has {share} of the average income" in hover
     assert f"Tier: {tier}" in hover
+
+
+@pytest.mark.parametrize("years, start", [
+    ([2018, 2021], "No OECD value for this year: this country has one only every few years"),
+    ([2019, 2020, 2021], "Not published yet"),
+])
+def test_a_series_that_skips_years_is_not_called_unpublished(years, start):
+    series = pd.DataFrame({"income_year": years, "source": "OECD"})
+    reason = build_map.no_data_reason("JPN", "2023", {"JPN": series})
+    assert reason.startswith(start)
+    assert "2021" in reason
 
 
 # --- flags -------------------------------------------------------------------
@@ -121,6 +133,16 @@ def test_save_layer_rejects_two_rows_for_one_country_and_year(saved):
 
 
 # --- OECD data ---------------------------------------------------------------
+
+def test_agreement_counts_only_countries_where_the_oecd_has_its_own_survey():
+    columns = ["country", "year", "income_year", "value", "flag"]
+    eurostat = pd.DataFrame([["GBR", 2018, 2017, 0.84, ""], ["NLD", 2018, 2017, 0.90, ""],
+                             ["ITA", 2018, 2017, 0.88, ""]], columns=columns)
+    # GBR is 0.02 off (within 0.03), NLD 0.05 off. ITA uses EU-SILC in both, so it does not count.
+    oecd = eurostat.assign(value=[0.82, 0.85, 0.88])
+    assert check_robustness.own_survey_agreement(eurostat, oecd) == 0.5
+
+
 
 def test_israel_before_2023_is_left_out():
     data = pd.DataFrame({"country": ["ISR", "ISR", "ISR", "USA"], "income_year": [2011, 2022, 2023, 2022]})
