@@ -130,14 +130,22 @@ Eurostat series has ended, it shows the OECD value if that is newer
 9. **Breaks in series.** Many countries have a flagged break (e.g. Germany
    2020, France 2020 and 2022, Luxembourg in 4 of the last 6 years). Flags
    are kept in the `flag` column. Türkiye's statistics office dates its last
-   break to 2014, but Eurostat's data carries no flag there; the
-   making-ends-meet layer marks Türkiye 2014 `break_nso` (see 10).
+   break to 2014, but Eurostat's data carries no flag there; every layer that
+   covers 2014 marks it `break_nso` (the ratio barely moves: 0.732 to 0.740).
+   The OECD changed its method for the USA (2018) and its survey for Canada
+   (2012) without marking a break. The ratio moves by only about 0.002 at
+   either point, so they are documented (DATA_NOTES N2), not flagged.
 10. **Series checked before publishing** (not altered):
     - **Slovakia** (ratio 0.94-0.99): plausible. Slovakia has the EU's lowest
       Gini (about 21-24), and the OECD gives 0.95-0.97 independently. The
       2023 value (0.990) is a one-year spike seen only in Eurostat (OECD:
       0.957) and is unexplained; it is flagged `unexplained_outlier`.
-      2025 has a flagged break.
+      The flag follows a written rule (`decisions.OUTLIER_GAP`, DATA_NOTES N4),
+      which no other value meets. It needs an OECD value to compare with, so it
+      cannot check 10 of the 37 Eurostat countries. 2025 has a flagged break.
+    - **Malta** (0.850 in 2024 to 0.888 in 2025): Eurostat's Gini and income
+      shares move the same way, but no cause was found and no second source
+      covers Malta. Not flagged; its tier is the same in both years.
     - **North Macedonia** (0.85 in 2014 to 0.95 in 2024): the rise is gradual
       and matches a steady fall in the Gini (35.2 to 29.2), so it is
       consistent within Eurostat's data. No independent source covers it;
@@ -150,12 +158,20 @@ Eurostat series has ended, it shows the OECD value if that is newer
       an unexpected expense", 49% to 29%). The 2017-2018 low point is not
       explained: the share answering "fairly easily" jumped from 20% to 42%
       in one year and then fell back, while the poverty rate barely moved.
-      Flagged as unexplained.
+      Described here as unexplained; the data carries no flag for it.
 11. **Currency changes.** The OECD reports Bulgaria in euro. Irrelevant for
     the ratio, but national-currency levels should not be compared over the
     switch.
 12. **Small differences in income period.** Ireland and the UK measure income
     over a recent 12-month period rather than the previous calendar year.
+13. **Japan's ratio is less certain.** The OECD's source list names Japan's
+    median and poverty rate as statistically precise and says some other
+    figures are given "just for reference". The mean, which this ratio also
+    needs, is not among the precise ones. The map says so in Japan's hover.
+14. **The secondary layers have large one-year jumps without a break flag**,
+    e.g. "cannot face an unexpected expense" in Estonia, 8% in 2004 to 35% in
+    2005. They are not on the map. Check the list first if you use them:
+    `src/probes/probe_jumps.py`, DATA_NOTES N6.
 
 Full source checks: [DATA_NOTES.md](DATA_NOTES.md).
 

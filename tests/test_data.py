@@ -4,7 +4,8 @@ import pandas as pd
 import pytest
 
 import build_map
-from decisions import EUROSTAT_DISCONTINUED, OECD_EXTENSION, OECD_OWN_SURVEY
+import check_robustness
+from decisions import EUROSTAT_DISCONTINUED, OECD_EXTENSION, OECD_OWN_SURVEY, PROJECT_FLAGS
 from sources import PROCESSED_DIR, PROJECT_ROOT
 
 HEADLINE = "layer_median_mean_ratio.csv"
@@ -33,6 +34,21 @@ def test_layers_have_a_number_and_one_row_per_country_and_year(path):
     layer = read(path.name)
     assert pd.api.types.is_numeric_dtype(layer["value"])
     assert not layer.duplicated(["country", "year"]).any()
+
+
+def test_outlier_flags_are_the_values_that_meet_the_rule():
+    """If new data brings another outlier (or removes one), decide on it and update PROJECT_FLAGS."""
+    found = check_robustness.find_outliers(read("eurostat_ratio.csv"), read("oecd_ratio.csv"))
+    flagged = {(country, year) for (_, country, year), word in PROJECT_FLAGS.items() if word == "unexplained_outlier"}
+    assert set(zip(found["country"], found["year"])) == flagged
+
+
+@pytest.mark.parametrize("path", sorted(PROCESSED_DIR.glob("layer_*.csv")), ids=lambda path: path.stem)
+def test_turkiye_2014_break_is_in_every_layer_that_covers_it(path):
+    """The break is in the survey, so it holds for every figure taken from it (DATA_NOTES N3)."""
+    layer = read(path.name)
+    row = layer[(layer["country"] == "TUR") & (layer["year"] == 2014)]
+    assert row["flag"].str.contains("break_nso").all()
 
 
 def test_snapshot_shows_the_latest_value_of_each_series():

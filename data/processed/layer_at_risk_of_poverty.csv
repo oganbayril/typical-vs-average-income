@@ -706,7 +706,7 @@ TUR,2010,2009,24.4,Eurostat,,% of people (below 60% of national median equivalis
 TUR,2011,2010,23.5,Eurostat,,% of people (below 60% of national median equivalised income)
 TUR,2012,2011,23.7,Eurostat,,% of people (below 60% of national median equivalised income)
 TUR,2013,2012,23.1,Eurostat,,% of people (below 60% of national median equivalised income)
-TUR,2014,2013,23.0,Eurostat,,% of people (below 60% of national median equivalised income)
+TUR,2014,2013,23.0,Eurostat,break_nso,% of people (below 60% of national median equivalised income)
 TUR,2015,2014,22.5,Eurostat,,% of people (below 60% of national median equivalised income)
 TUR,2016,2015,22.8,Eurostat,,% of people (below 60% of national median equivalised income)
 TUR,2017,2016,22.2,Eurostat,,% of people (below 60% of national median equivalised income)

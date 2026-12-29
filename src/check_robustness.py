@@ -14,6 +14,8 @@ Also checked:
   unshifted pairs matched better, the shift decision would be wrong.
 - Rank stability: in each year, rank the countries both sources cover by
   each source and compare the ranks.
+- Outliers: one-year spikes in Eurostat that the OECD does not show
+  (the rule is in decisions.py, OUTLIER_GAP).
 
 Outputs (data/processed/checks/):
 - ratio_eurostat_vs_oecd.csv: every matched pair and its difference
@@ -26,7 +28,7 @@ Run after load_eurostat.py and load_oecd.py:
 
 import pandas as pd
 
-from decisions import OECD_OWN_SURVEY, SOURCE_UNCERTAINTY
+from decisions import OECD_OWN_SURVEY, OUTLIER_GAP, SOURCE_UNCERTAINTY
 from sources import PROCESSED_DIR, save_check
 
 CLOSE = 0.01
@@ -52,6 +54,31 @@ def own_survey_agreement(eurostat, oecd):
     pairs = match(eurostat, oecd, "year")
     own_survey = pairs[pairs["country"].isin(OECD_OWN_SURVEY)]
     return (own_survey["abs_difference"] <= ACCEPTABLE).mean()
+
+
+def one_year_spikes(eurostat):
+    """Eurostat values above both neighbouring years, or below both, with no break
+    flag that year or the next. `spike` is the smaller of the two distances."""
+    data = eurostat.sort_values(["country", "year"]).copy()
+    by_country = data.groupby("country")
+    before = data["value"] - by_country["value"].shift(1)
+    after = data["value"] - by_country["value"].shift(-1)
+    data["spike"] = pd.concat([before.abs(), after.abs()], axis=1).min(axis=1).round(4)
+
+    neighbours = (by_country["year"].shift(1) == data["year"] - 1) & (by_country["year"].shift(-1) == data["year"] + 1)
+    is_break = data["flag"].str.contains("break")
+    break_next = is_break.groupby(data["country"]).shift(-1, fill_value=False)
+    return data[neighbours & (before * after > 0) & ~is_break & ~break_next]
+
+
+def find_outliers(eurostat, oecd):
+    """The values that meet the outlier rule (decisions.OUTLIER_GAP)."""
+    pairs = match(eurostat, oecd, "year")
+    usual = pairs.groupby("country")["difference"].transform("median")
+    pairs["unusual_gap"] = (pairs["difference"] - usual).abs().round(4)
+    spikes = one_year_spikes(eurostat)[["country", "year", "spike"]]
+    pairs = pairs.merge(spikes, on=["country", "year"])
+    return pairs[pairs["unusual_gap"] > OUTLIER_GAP]
 
 
 def rank_shifts(pairs):
@@ -122,6 +149,14 @@ def main():
     print(f"\nOutlier pairs (over {ACCEPTABLE}):")
     outliers = pairs[pairs["abs_difference"] > ACCEPTABLE]
     print(outliers[["country", "year", "income_year", "value_eurostat", "value_oecd", "difference", "flag_eurostat"]].to_string(index=False))
+
+    print(f"\nOutliers by the rule in decisions.py (gap over {OUTLIER_GAP}):")
+    print(find_outliers(eurostat, oecd)[["country", "year", "value_eurostat", "value_oecd", "spike", "unusual_gap"]].to_string(index=False))
+    spikes = one_year_spikes(eurostat)
+    spikes = spikes.merge(oecd[["country", "year"]].assign(in_oecd=True), on=["country", "year"], how="left")
+    unchecked = spikes[(spikes["spike"] >= OUTLIER_GAP) & spikes["in_oecd"].isna()]
+    print(f"Spikes of {OUTLIER_GAP} or more with no OECD value to compare:")
+    print(unchecked[["country", "year", "value", "spike"]].to_string(index=False))
 
     ranks = rank_shifts(pairs)
     save_check(ranks, "ratio_rank_shift.csv")

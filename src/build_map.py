@@ -280,11 +280,21 @@ NEVER_COVERED = {
     "COL": "OECD member, but not covered by the OECD Income Distribution Database.",
 }
 
+# This project's own flags in plain words, for the hover and the table (the CSV files
+# keep the short names, explained in the README).
+FLAG_TEXT = {
+    "break_nso": "break in the series, reported by the national statistics office",
+    "unexplained_outlier": "unusual one-year value, no explanation found",
+}
+
 # Extra hover line for a country, in every view (with or without a value).
 COUNTRY_NOTES = {
     # DATA_NOTES.md V2.
     "AUS": ("Nothing newer than 2020: Australia's statistics office did not release "
             "its 2023-24 income survey."),
+    # DATA_NOTES.md N1.
+    "JPN": ("The OECD's source list names Japan's median as statistically precise, but "
+            "not its mean. This ratio needs both."),
     # decisions.OECD_EXCLUDED_YEARS, DATA_NOTES.md V3.
     "ISR": ("Only 2023 is shown for Israel: the OECD says that method changes make it "
             "not strictly comparable with earlier years."),
@@ -316,6 +326,12 @@ def share_text(value):
     return f"{percent}%"
 
 
+def flag_text(flag):
+    """Flags as shown on the page: "break; unexplained_outlier" with the project's
+    own flags in plain words."""
+    return "; ".join(FLAG_TEXT.get(word, word) for word in flag.split("; "))
+
+
 def value_hover(row, name, uncertain, older):
     """Hover text for a country with a value, as HTML lines."""
     lines = [f"<b>{name}</b>, income year {int(row['income_year'])}"]
@@ -331,7 +347,7 @@ def value_hover(row, name, uncertain, older):
     else:
         lines.append(f"Source: Eurostat, EU-SILC {int(row['year'])}")
     if row["flag"]:
-        lines.append(f"Flag: {row['flag']}")
+        lines.append(wrap(f"Flag: {flag_text(row['flag'])}"))
     note = row.get("note", "")
     if uncertain and "Tier may differ" not in note:
         note = f"{note} Tier may differ under Eurostat's method.".strip()
@@ -918,7 +934,7 @@ def latest_table(latest, snapshot):
             if entry["uncertain"]:
                 notes.append("Tier may differ under Eurostat's method.")
             if country["flag"]:
-                notes.append(f"Flag: {country['flag']}.")
+                notes.append(f"Flag: {flag_text(country['flag'])}.")
         if iso3 in COUNTRY_NOTES:
             notes.append(COUNTRY_NOTES[iso3])
         cells.append(" ".join(notes))

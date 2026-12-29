@@ -82,23 +82,33 @@ def test_unknown_flag_letters_are_kept():
 
 
 def small_layer():
-    """Slovakia 2022-2023 (2023 has a project flag in decisions.PROJECT_FLAGS)."""
+    """Slovakia 2022-2023."""
     return pd.DataFrame({
         "country": ["SVK", "SVK"], "year": [2022, 2023], "income_year": [2021, 2022],
         "value": [0.95, 0.99], "source": "Eurostat", "flag": ["", "break"], "unit": "ratio",
     })
 
 
-def test_project_flag_is_added_without_changing_anything_else():
+@pytest.fixture
+def slovakia_flag(monkeypatch):
+    """Only one project flag, so these tests do not depend on the current list."""
+    monkeypatch.setattr(layers, "PROJECT_FLAGS", {("median_mean_ratio", "SVK", 2023): "unexplained_outlier"})
+
+
+def test_project_flag_is_added_without_changing_anything_else(slovakia_flag):
     before = small_layer()
     after = layers.add_project_flags(before, "median_mean_ratio")
     assert list(after["flag"]) == ["", "break; unexplained_outlier"]
     pd.testing.assert_frame_equal(after.drop(columns="flag"), before.drop(columns="flag"))
 
 
-def test_project_flag_for_a_missing_row_is_an_error():
+def test_project_flag_for_a_missing_row_is_an_error(slovakia_flag):
     with pytest.raises(ValueError, match="no single row"):
         layers.add_project_flags(small_layer().head(1), "median_mean_ratio")
+
+
+def test_page_shows_project_flags_in_plain_words():
+    assert build_map.flag_text("break; unexplained_outlier") == "break; unusual one-year value, no explanation found"
 
 
 # --- saving a layer ----------------------------------------------------------
@@ -141,6 +151,29 @@ def test_agreement_counts_only_countries_where_the_oecd_has_its_own_survey():
     # GBR is 0.02 off (within 0.03), NLD 0.05 off. ITA uses EU-SILC in both, so it does not count.
     oecd = eurostat.assign(value=[0.82, 0.85, 0.88])
     assert check_robustness.own_survey_agreement(eurostat, oecd) == 0.5
+
+
+def outlier_years(eurostat_values, oecd_values, flags):
+    """The survey years that meet the outlier rule in a made-up series from 2018."""
+    years = range(2018, 2018 + len(flags))
+    eurostat = pd.DataFrame({"country": "AAA", "year": years, "income_year": [year - 1 for year in years],
+                             "value": eurostat_values, "flag": flags})
+    return list(check_robustness.find_outliers(eurostat, eurostat.assign(value=oecd_values))["year"])
+
+
+SPIKE = [0.90, 0.90, 0.95, 0.90, 0.90]
+FLAT = [0.90] * 5
+
+
+@pytest.mark.parametrize("eurostat, oecd, flags, found", [
+    (SPIKE, FLAT, [""] * 5, [2020]),                       # only Eurostat has the spike
+    (SPIKE, SPIKE, [""] * 5, []),                          # the OECD shows it too
+    (SPIKE, FLAT, ["", "", "break", "", ""], []),          # Eurostat flags a break that year
+    (SPIKE, FLAT, ["", "", "", "break", ""], []),          # ... or the next
+    ([0.90, 0.90, 0.90, 0.95, 0.96], FLAT, [""] * 5, []),  # a step, not a one-year spike
+])
+def test_outlier_rule(eurostat, oecd, flags, found):
+    assert outlier_years(eurostat, oecd, flags) == found
 
 
 

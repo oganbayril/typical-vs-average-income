@@ -118,12 +118,28 @@ PROJECT_FLAGS = {
     # comparable SILC series as "2024 - 2014 + 1 = 11 years", i.e. a break in
     # 2014, in its quality report published by Eurostat (metadata page
     # ilc_simsilc_tr, section 15.2.1). Eurostat's data has no break flag there.
+    # The report is about the whole survey, so every layer that covers 2014 gets
+    # the flag (until 2026-12-29 only making_ends_meet had it).
+    ("median_mean_ratio", "TUR", 2014): "break_nso",
+    ("median_income_pps", "TUR", 2014): "break_nso",
+    ("at_risk_of_poverty", "TUR", 2014): "break_nso",
+    ("unexpected_expenses", "TUR", 2014): "break_nso",
     ("making_ends_meet", "TUR", 2014): "break_nso",
-    # Slovakia 2023 ratio 0.990: a one-year spike seen only in Eurostat (the
-    # OECD has 0.957 for the same income year), no break flag, no
-    # explanation found. See DATA_NOTES.md R3.
+    # Slovakia 2023 ratio 0.990 (the OECD has 0.957 for the same income year), no
+    # explanation found: DATA_NOTES.md R3. The only value that meets the outlier
+    # rule below; a test checks that these flags and the rule agree.
     ("median_mean_ratio", "SVK", 2023): "unexplained_outlier",
 }
+
+# The rule for "unexplained_outlier" in the headline ratio. A Eurostat value gets the
+# flag if all three hold (check_robustness.find_outliers):
+# 1. it is above both neighbouring years, or below both (a one-year spike);
+# 2. Eurostat has no break flag that year or the next;
+# 3. its distance to the OECD value is more than OUTLIER_GAP away from that
+#    country's usual distance, so the second source does not show the spike.
+# 0.025 is about the 90th percentile of the ratio's one-year changes (year_changes.py).
+# Without an OECD value the rule cannot be applied: DATA_NOTES.md N5 lists those spikes.
+OUTLIER_GAP = 0.025
 
 # OECD OBS_STATUS codes (SDMX standard).
 OECD_STATUS_WORDS = {

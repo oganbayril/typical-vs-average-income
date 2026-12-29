@@ -260,10 +260,12 @@ marked `source = OECD`, if it is newer than Eurostat's last year.
 
 **D2. Project flags** (`decisions.PROJECT_FLAGS`, appended to the flag
 column; values and source flags unchanged):
-- `break_nso`: Türkiye 2014, making-ends-meet layer. Source: TurkStat SILC
+- `break_nso`: Türkiye 2014, making-ends-meet layer (every layer that covers 2014
+  since 2026-12-29, see N3). Source: TurkStat SILC
   quality report on Eurostat's metadata page `ilc_simsilc_tr`, 15.2.1
   "Length of comparable time series = 2024 - 2014 + 1 = 11 years".
 - `unexplained_outlier`: Slovakia 2023, headline ratio (0.990; OECD 0.957).
+  The rule behind it was written down later, see N4.
 
 **D3. income_year column** in every layer (Eurostat survey year - 1, OECD as
 published), used for display. Layer files keep income years 2002 onward
@@ -432,3 +434,86 @@ source list says: "In 2019 and 2023 several methodological changes were implemen
 in HES and data are not strictly comparable to earlier years." (HES is Israel's
 household expenditure survey.) So leaving out 2011-2022 was right. The API still has
 no break flag. The hover note now gives this reason instead of the relabelling.
+
+## 10. Points not documented before (2026-12-29)
+
+No value or tier changed. The only change in the data files is the flag in N3.
+"OECD source list" is the document named in section 9.
+
+**N1. Japan: the OECD does not vouch for the mean.** The source list says: "Median
+disposable income of entire population and After taxes/transfers headcount ratio
+(Poverty) are published result of the 'Comprehensive Survey of Living Conditions'
+proven to be statistically precise. Some other numbers are not proven to be
+statistically precise and they are submitted just for reference."
+- The mean is not named, but it is not among the precise ones, and the ratio needs it.
+- Both Japanese values are affected: 0.872 (income year 2018) and 0.864 (2021).
+- Kept, with a note in Japan's hover (`build_map.COUNTRY_NOTES`).
+
+**N2. USA and Canada: changes the OECD does not mark as breaks.**
+
+| Country | Change (OECD source list) | Ratio before | Ratio after |
+|---|---|---|---|
+| USA | From 2018, property tax and federal housing subsidies are no longer included | 0.807 (2017) | 0.806 (2018) |
+| Canada | Survey of Labour and Income Dynamics to 2011, Canadian Income Survey from 2012 | 0.883 (2011) | 0.885 (2012) |
+
+Years are income years. No flag: the OECD marks no break, and neither step is larger
+than a normal yearly change (median 0.008). A step this small does not prove that the
+change had no effect, only that none is visible.
+
+**N3. Türkiye 2014: the break flag now covers every layer** (extends D2). TurkStat's
+quality report gives the comparable series as starting in 2014 for the whole survey,
+not for one question. So `break_nso` is now also in the headline ratio, median
+income, poverty rate and unexpected expenses (severe deprivation starts in 2017).
+- Headline: 0.732 (2013) to 0.740 (2014), so the break hardly shows.
+- Unexpected expenses: 49% to 29%, where it matters most.
+- The map now writes project flags in plain words (`build_map.FLAG_TEXT`).
+
+**N4. The outlier flag now follows a written rule.** Slovakia 2023 was first picked by
+eye, which left open why no other value had the flag. A Eurostat ratio gets
+`unexplained_outlier` if all three hold (`check_robustness.find_outliers`):
+1. it is above both neighbouring years, or below both;
+2. Eurostat has no break flag that year or the next;
+3. its distance to the OECD value is more than 0.025 away from that country's usual
+   (median) distance, so the second source does not show the spike.
+
+Only Slovakia 2023 meets it (0.030 away from the usual distance). Limits:
+- The rule was written after the value was found, and 0.025 (about the 90th percentile
+  of one-year changes) is a choice. At 0.020 five more values would qualify: DEU 2012,
+  DEU 2021, GRC 2013, NLD 2022, SVK 2018.
+- Condition 3 needs an OECD value. The rule can test 213 of the 328 one-year spikes,
+  and none in the 10 countries with Eurostat data only (ALB, BGR, CYP, HRV, MKD, MLT,
+  MNE, ROU, SRB, XKX).
+- A series' first and last year cannot be tested: a spike needs a year on both sides.
+- A test fails if a data refresh makes the flags and the rule disagree.
+
+**N5. Large moves that no second source can check.**
+- One-year spikes of 0.025 or more without an OECD value: BGR 2008 (0.816), CYP 2014
+  (0.782), CYP 2018 (0.872), CYP 2019 (0.832), HRV 2013 (0.873). Not flagged, because
+  nothing shows whether they are real.
+- **Malta 2025**: 0.850 to 0.888, no Eurostat flag. The median rose 11.8% and the mean
+  7.0%. Eurostat's other figures agree: Gini 31.3 to 29.2, S80/S20 5.07 to 4.49, top 10%
+  share 24.1% to 22.8%, and the median rose in every age group. They come from the same
+  survey, so this rules out a slip in one table, not a problem with the sample. Malta's
+  statistics office reports the same fall in the Gini (release NR 071/2026, read through
+  search results). Its quality report mentions a new sampling frame, but from the 2023
+  survey, not 2025. No cause found. The tier is the same in both years (82-90%).
+- **Hungary 2025** also moved a lot, 0.906 to 0.861, and changed tier. The OECD shows
+  it too (0.869), so it is not a one-source effect.
+
+**N6. The secondary layers have large jumps without a break flag**
+(`src/probes/probe_jumps.py`). These layers are not on the map. The limits pick out
+at most about 3% of each layer's one-year changes:
+
+| Layer | Limit | Jumps without a flag | Largest |
+|---|---|---|---|
+| Unexpected expenses | 10 points | 20 | MKD 2011 (35% to 64%), EST 2005 (8% to 35%), BGR 2008 (79% to 57%) |
+| Making ends meet | 10 points | 12 | TUR 2017 (33% to 16%), CYP 2017 (60% to 44%), MNE 2023 (50% to 38%) |
+| At risk of poverty | 5 points | 1 | LVA 2010 (26% to 21%) |
+| Severe deprivation | 5 points | 5 | BGR 2018 (30% to 22%), MNE 2019 (28% to 21%), MNE 2022 (24% to 18%) |
+| Median income (PPS) | 25% | 5 | BGR 2008 (+44%), TUR 2024 (+34%), SRB 2025 (+29%) |
+
+- Some are probably real (Latvia after the 2008 crisis), others probably a change in the
+  question or the survey (Estonia 2005 is its second survey year). These are guesses: the
+  causes were not looked up one by one.
+- Not flagged, because a size limit alone does not show that a series is broken. Look
+  up the cause before using one of these series on its own.
