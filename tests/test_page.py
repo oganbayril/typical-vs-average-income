@@ -173,6 +173,16 @@ def test_every_country_is_drawn_from_this_site_only(page, width):
     assert hosts == ["127.0.0.1"]
 
 
+@pytest.mark.parametrize("width", [320, 360, 390, 660, 768, 1280])
+def test_no_legend_text_is_cut_off(page, width):
+    page.open(width=width)
+    cut = page.js("""(() => { const box = map.querySelector(".legend .bg").getBoundingClientRect();
+        return [...map.querySelectorAll(".legend text")].filter(text => {
+            const r = text.getBoundingClientRect(); return r.right > Math.min(box.right, innerWidth) || r.bottom > box.bottom;
+        }).map(text => text.textContent); })()""")
+    assert cut == []
+
+
 # Country codes of the paths with a hatch, and of those with a dashed outline.
 HATCHED = """[...document.querySelectorAll(".choroplethlayer path")]
              .filter(p => p.style.fill.includes("hatch-")).map(p => p.__data__.loc).sort()"""

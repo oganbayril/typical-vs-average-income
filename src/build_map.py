@@ -166,8 +166,8 @@ LEGEND_LAYOUTS = {
         "colorbar": {"marker.colorbar.title.text": "The typical person's income, % of the average",
                      "marker.colorbar.len": 0.45},
     },
-    "top": {    # 600-999 px
-        "names": TIER_NAMES + [NO_DATA, UNCERTAIN_NAME],
+    "top": {    # 600-999 px; the long name of the circle is wider than a column
+        "names": TIER_NAMES + [NO_DATA, UNCERTAIN_SHORT],
         "layout": {"legend.orientation": "h", "legend.x": 0, "legend.y": 1,
                    "legend.xanchor": "left", "legend.yanchor": "bottom",
                    "legend.title.text": LEGEND_TITLE.replace("<br>", " "), "legend.title.side": "top",
@@ -181,9 +181,9 @@ LEGEND_LAYOUTS = {
                    "legend.xanchor": "left", "legend.yanchor": "bottom",
                    "legend.title.text": "<b>Typical income</b> as a % of the average",
                    "legend.title.side": "top",
-                   # 11 px: Inter is wider than the old system font, and at 12 px
-                   # "Tier may differ" no longer fit its column at 390 px.
-                   "legend.entrywidthmode": "fraction", "legend.entrywidth": 0.33, "legend.font.size": 11},
+                   # Two entries per row: with three, "Tier may differ" was cut off
+                   # on phones of 360 px and narrower.
+                   "legend.entrywidthmode": "fraction", "legend.entrywidth": 0.5, "legend.font.size": 11},
         "colorbar": {"marker.colorbar.title.text": "% of the average income",
                      "marker.colorbar.len": 0.7},
     },
