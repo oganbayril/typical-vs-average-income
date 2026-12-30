@@ -48,7 +48,7 @@ from an older survey (ECHP) and are left out here (see issue E1).
 |---|---|---|---|---|---|
 | Austria | 2003-2025 | 2015-2025 | same | 2007-2024 | 1980-2024 (4.2) |
 | Belgium | 2003-2025 | 2015-2025 | same | 2018-2024 (2003-17 old definition) | (3.5) |
-| Bulgaria | 2006-2025 | 2015-2025 | same; `mdes04`, `mdes09` from 2005 | 2006-2024 | (2.8) |
+| Bulgaria | 2006-2025 | 2015-2025 | same (2005 in `mdes04`, `mdes09` left out, see A5) | 2006-2024 | (2.8) |
 | Croatia | 2010-2025 | 2015-2025 | same | 2009-2024 | (3.5) |
 | Cyprus | 2005-2025 | 2015-2025 | same | — | (3.0) |
 | Czechia | 2005-2025 | 2015-2025 | same | 2004-2024 | (3.6) |
@@ -117,8 +117,9 @@ a country's first EU-SILC year. (Corrected 2026-12-29: ES 2008 was missing.)
 older survey (ECHP). They carry a `b` flag at 2003-2005 and the series have
 gaps in between. Start Eurostat series at the first EU-SILC year.
 
-**E2. Never mix Eurostat and OECD income levels.** The OECD median is 5-35%
-higher than Eurostat's for the same country and year. Example for 2021 income,
+**E2. Never mix Eurostat and OECD income levels.** The OECD median is usually
+4-20% higher than Eurostat's for the same country and year, but not always (corrected
+2026-12-30, see A3). Example for 2021 income,
 national currency: Germany 24,925 vs 28,160; Türkiye 29,477 vs 35,830. The
 likely cause is that OECD divides by the square root of household size, while
 Eurostat uses the "modified OECD" scale. The PPS unit also exists only in
@@ -226,12 +227,14 @@ survey year N+1: mean absolute difference 0.0091 (433 pairs). Unshifted:
   2017-2018 unexplained.
   - Consequence for the headline: Türkiye's median/mean ratio before 2014
     sits before that same break, without a flag in the data.
-- **Slovakia, ratio 0.94-0.99.** Gini 20.9-24.3 (2014-2024), the lowest in
-  the EU. OECD IDD gives 0.947-0.969 for the same years. Low inequality is
-  real and confirmed by a second source. 2023 = 0.990: in Eurostat only
+- **Slovakia, ratio 0.94-0.99.** Gini 20.9-24.3 (2015-2024), the lowest in
+  the EU. OECD IDD gives 0.933-0.969 for the same years, but from the same survey
+  (EU-SILC), so it is not an independent confirmation (corrected 2026-12-30, see
+  A1). 2023 = 0.990: in Eurostat only
   (OECD 0.957). The median rose 4.5% while the mean rose 2.1%. The SK
   quality report lists no break up to 2024. 2025 has a `b` flag (ratio
-  0.937, Gini 23.0). **Verdict:** level explained, 2023 spike unexplained.
+  0.937, Gini 23.0). **Verdict:** level plausible (lowest Gini in the EU) but not
+  independently confirmed, 2023 spike unexplained.
 - **North Macedonia, ratio 0.845 (2014) to 0.950 (2024).** Gini falls
   steadily from 35.2 to 29.2 over the same years. Mean and median both grow
   every year; the ratio rises because the median grows faster. Break flag in
@@ -388,6 +391,7 @@ not, see V3.**
   that splits the central cluster (FIN 0.890 to NLD 0.907). Scheme B is kept.
 - Older data (income 2022 or earlier): only AUS and JPN are left. MNE (2023,
   0.916) is close enough to 0.90 that a typical one-year change could move it.
+  So is AUS for a four-year change (added 2026-12-30, see A4).
 
 ## 9. Corrections after a review (2026-12-29)
 
@@ -480,18 +484,20 @@ eye, which left open why no other value had the flag. A Eurostat ratio gets
 
 Only Slovakia 2023 meets it (0.030 away from the usual distance). Limits:
 - The rule was written after the value was found, and 0.025 (about the 90th percentile
-  of one-year changes) is a choice. At 0.020 five more values would qualify: DEU 2012,
-  DEU 2021, GRC 2013, NLD 2022, SVK 2018.
-- Condition 3 needs an OECD value. The rule can test 213 of the 328 one-year spikes,
-  and none in the 10 countries with Eurostat data only (ALB, BGR, CYP, HRV, MKD, MLT,
-  MNE, ROU, SRB, XKX).
+  of one-year changes) is a choice. At 0.020 six more values would qualify: BGR 2011,
+  DEU 2012, DEU 2021, GRC 2013, NLD 2022, SVK 2018.
+- Condition 3 needs an OECD value. The rule can test 239 of the 328 one-year spikes,
+  and none in the 7 countries with Eurostat data only (ALB, CYP, MKD, MLT, MNE, SRB,
+  XKX). (Corrected 2026-12-30: BGR, HRV and ROU do have OECD values, see A2.)
+- In 19 countries the OECD uses EU-SILC too. There the rule can find a difference in how
+  the figures were calculated, but not a problem in the survey itself (A1).
 - A series' first and last year cannot be tested: a spike needs a year on both sides.
 - A test fails if a data refresh makes the flags and the rule disagree.
 
 **N5. Large moves that no second source can check.**
-- One-year spikes of 0.025 or more without an OECD value: BGR 2008 (0.816), CYP 2014
-  (0.782), CYP 2018 (0.872), CYP 2019 (0.832), HRV 2013 (0.873). Not flagged, because
-  nothing shows whether they are real.
+- One-year spikes of 0.025 or more without an OECD value: CYP 2014 (0.782), CYP 2018
+  (0.872), CYP 2019 (0.832). Not flagged, because nothing shows whether they are real.
+  (BGR 2008 and HRV 2013 were listed here until 2026-12-30, see A2.)
 - **Malta 2025**: 0.850 to 0.888, no Eurostat flag. The median rose 11.8% and the mean
   7.0%. Eurostat's other figures agree: Gini 31.3 to 29.2, S80/S20 5.07 to 4.49, top 10%
   share 24.1% to 22.8%, and the median rose in every age group. They come from the same
@@ -500,7 +506,8 @@ Only Slovakia 2023 meets it (0.030 away from the usual distance). Limits:
   search results). Its quality report mentions a new sampling frame, but from the 2023
   survey, not 2025. No cause found. The tier is the same in both years (82-90%).
 - **Hungary 2025** also moved a lot, 0.906 to 0.861, and changed tier. The OECD shows
-  it too (0.869), so it is not a one-source effect.
+  it too (0.869). That is the same survey (EU-SILC), so it rules out a slip in
+  Eurostat's calculation, not a problem in the survey (corrected 2026-12-30, see A1).
 
 **N6. The secondary layers have large jumps without a break flag**
 (`src/probes/probe_jumps.py`). These layers are not on the map. The limits pick out
@@ -508,7 +515,7 @@ at most about 3% of each layer's one-year changes:
 
 | Layer | Limit | Jumps without a flag | Largest |
 |---|---|---|---|
-| Unexpected expenses | 10 points | 20 | MKD 2011 (35% to 64%), EST 2005 (8% to 35%), BGR 2008 (79% to 57%) |
+| Unexpected expenses | 10 points | 19 | MKD 2011 (35% to 64%), EST 2005 (8% to 35%), BGR 2008 (79% to 57%) |
 | Making ends meet | 10 points | 12 | TUR 2017 (33% to 16%), CYP 2017 (60% to 44%), MNE 2023 (50% to 38%) |
 | At risk of poverty | 5 points | 1 | LVA 2010 (26% to 21%) |
 | Severe deprivation | 5 points | 5 | BGR 2018 (30% to 22%), MNE 2019 (28% to 21%), MNE 2022 (24% to 18%) |
@@ -519,3 +526,61 @@ at most about 3% of each layer's one-year changes:
   causes were not looked up one by one.
 - Not flagged, because a size limit alone does not show that a series is broken. Look
   up the cause before using one of these series on its own.
+- Unexpected expenses was 20 until 2026-12-30. TUR 2014 has a break flag since N3, so it
+  no longer counts as a jump without one.
+
+## 11. Corrections after an audit of the saved files (2026-12-30)
+
+Nothing was downloaded: the files were rebuilt from the same raw data. No value, tier or
+flag on the map changed.
+
+**A1. The OECD is not an independent source for Slovakia and Hungary.** For both it uses
+EU-SILC, the survey Eurostat uses (V1). Agreement shows that the figures were calculated
+in a similar way, not that the survey is right. Corrected in R3, N4, N5 and the README.
+The OECD's range for Slovakia was also wrong: 0.933-0.969 for survey years 2015-2024, not
+0.95-0.97.
+
+**A2. The OECD database covers Bulgaria, Croatia and Romania.** `load_oecd.py` kept only
+OECD members, so these three were missing from the comparison although the download had
+them. They are now in `oecd_ratio.csv` and the checks. They are never on the map as OECD
+values: Eurostat covers them.
+
+| | Before | Now |
+|---|---|---|
+| Countries with both sources | 27 | 30 |
+| Country-years | 458 | 512 |
+| Year shift: shifted / unshifted difference | 0.0089 / 0.0135 | 0.0086 / 0.0136 |
+| Rank change, 90th percentile / largest | 4 / 14 places | 4.8 / 16 places |
+| One-year spikes the outlier rule can test (of 328) | 213 | 239 |
+
+- The rule still finds only Slovakia 2023.
+- **BGR 2008**: the OECD shows the same dip (0.865, 0.823, 0.880 for survey years
+  2007-2009; Eurostat 0.860, 0.816, 0.863).
+- **HRV 2013**: the OECD shows a much smaller dip (0.901, 0.896, 0.914 for 2012-2014;
+  Eurostat 0.898, 0.873, 0.901). The gap is 0.018 from the usual distance, under the
+  limit of 0.025, so it is not flagged.
+- Which survey the OECD uses for these three was not looked up
+  (`decisions.OECD_SURVEY_NOT_CHECKED`). They are a separate group in the README's table,
+  and the 84% on the page does not include them.
+
+**A3. "5-35% higher" was wrong for income levels** (E2). Over 442 pairs in the same
+currency (OECD members), the OECD median is 4.3% to 19.6% higher in 9 cases out of 10.
+The full range is -4.5% (GBR 2007) to +36.0% (TUR 2015). It is lower than Eurostat's for
+GBR in 2006-2008 and 2017-2018 and for DEU in 2020. Levels still cannot be mixed.
+
+**A4. Australia's tier is less certain than the README said.** It is 0.0387 below the
+0.90 line, and the 90th-percentile four-year change is 0.0388. The old sentence used the
+figure without breaks (0.0377), while the table above it uses all pairs.
+`probe_year_mixing.py` now uses all pairs too.
+
+**A5. Bulgaria 2005 removed from two layers** (unexpected expenses 76.8, making ends meet
+71.2). Bulgaria's EU-SILC starts in 2006, so by the project's own rule these values
+should have been dropped, but `SILC_FIRST_YEAR` had no entry for Bulgaria. Both were
+identical to 2006 and had no flag.
+- Open: North Macedonia's poverty, unexpected-expenses and ends-meet layers start in 2010,
+  two years before its income data. The saved files do not show which survey 2010 and 2011
+  come from. Left as they are.
+
+**A6. Mexico: a large move without a flag** (open). The ratio goes from 0.685 (income year
+2016) to 0.735 (2018) and crosses the 0.73 line. The OECD marks no break, and the saved
+files do not show whether the change is real. Not flagged.

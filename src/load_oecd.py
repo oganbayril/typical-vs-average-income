@@ -1,4 +1,4 @@
-"""Load the OECD median/mean income ratio for all OECD countries.
+"""Load the OECD median/mean income ratio for all countries in scope.
 
 Source: OECD Income Distribution Database (IDD),
 dataflow OECD.WISE.INE,DSD_WISE_IDD@DF_IDD.
@@ -13,9 +13,9 @@ Slice used:
   definition") are left out rather than joined on. Israel 2011-2022 is left
   out too, although now labelled current (decisions.OECD_EXCLUDED_YEARS).
 
-The result holds every OECD member the IDD covers, including European ones.
-build_headline.py uses only those Eurostat does not cover; check_robustness.py
-uses the European ones to compare the two sources.
+The result holds every country in scope that the IDD covers: OECD members, plus
+Bulgaria, Croatia and Romania. build_headline.py uses only those Eurostat does not
+cover; check_robustness.py uses the European ones to compare the two sources.
 
 Years are shifted from OECD income year to EU-SILC survey year
 (decisions.OECD_YEAR_SHIFT); the original income year is kept in its own
@@ -25,7 +25,7 @@ Run from the project root:
     uv run python src/load_oecd.py
 """
 
-from country_codes import OECD_MEMBERS_ISO3
+from country_codes import EUROSTAT_TO_ISO3, OECD_MEMBERS_ISO3
 from decisions import OECD_EXCLUDED_YEARS, OECD_YEAR_SHIFT, SOURCE_OECD
 from layers import combine_flags, oecd_flag_words
 from sources import download_oecd, save_processed
@@ -49,7 +49,8 @@ def drop_excluded_years(data):
 
 def main():
     raw = download_oecd(DATAFLOW, KEY, "oecd_idd_income.csv")
-    data = raw[raw["REF_AREA"].isin(OECD_MEMBERS_ISO3)].copy()
+    in_scope = OECD_MEMBERS_ISO3 | set(EUROSTAT_TO_ISO3.values())
+    data = raw[raw["REF_AREA"].isin(in_scope)].copy()
     data = data.rename(columns={"REF_AREA": "country", "TIME_PERIOD": "income_year", "OBS_VALUE": "value"})
     data["flag"] = data["OBS_STATUS"].fillna("").apply(oecd_flag_words)
 

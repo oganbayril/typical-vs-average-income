@@ -5,7 +5,14 @@ import pytest
 
 import build_map
 import check_robustness
-from decisions import DATA_DOWNLOADED, EUROSTAT_DISCONTINUED, OECD_EXTENSION, OECD_OWN_SURVEY, PROJECT_FLAGS
+from decisions import (
+    DATA_DOWNLOADED,
+    EUROSTAT_DISCONTINUED,
+    OECD_EXTENSION,
+    OECD_OWN_SURVEY,
+    OECD_SURVEY_NOT_CHECKED,
+    PROJECT_FLAGS,
+)
 from sources import PROCESSED_DIR, PROJECT_ROOT
 
 HEADLINE = "layer_median_mean_ratio.csv"
@@ -25,8 +32,10 @@ def test_oecd_fills_in_exactly_the_decided_countries():
     assert set(headline.loc[headline["source"] == "OECD", "country"]) == OECD_EXTENSION
 
 
-def test_countries_with_their_own_oecd_survey_have_both_sources():
-    assert OECD_OWN_SURVEY <= set(read("eurostat_ratio.csv")["country"]) & set(read("oecd_ratio.csv")["country"])
+def test_countries_in_the_survey_groups_have_both_sources():
+    both = set(read("eurostat_ratio.csv")["country"]) & set(read("oecd_ratio.csv")["country"])
+    assert OECD_OWN_SURVEY | OECD_SURVEY_NOT_CHECKED <= both
+    assert not OECD_OWN_SURVEY & OECD_SURVEY_NOT_CHECKED
 
 
 @pytest.mark.parametrize("path", sorted(PROCESSED_DIR.glob("layer_*.csv")), ids=lambda path: path.stem)

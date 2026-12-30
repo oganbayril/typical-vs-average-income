@@ -8,7 +8,7 @@ inside the span (a break can move the ratio for methodological reasons).
 
 Then, for the latest view: which countries with older data sit close enough
 to a tier line that a typical (90th percentile) change could move them
-across it.
+across it. This uses all pairs, like the table in the README.
 
 Run from the project root (after the pipeline):
     uv run python src/probes/probe_year_mixing.py
@@ -36,11 +36,11 @@ def main():
         age = common - row["income_year"]
         if age < 1:
             continue
-        p90 = summary.loc[min(age, summary.index.max()), "p90_no_break"]
+        p90 = summary.loc[min(age, summary.index.max()), "p90"]
         distance = min(abs(row["value"] - b) for b in TIER_BOUNDARIES)
         risk = "could cross a tier line" if distance <= p90 else "tier unlikely to change"
         print(f"  {row['country']} income year {row['income_year']} ({age} older): "
-              f"{row['value']:.3f}, {distance:.3f} from nearest line, 90th pct change {p90:.3f} -> {risk}")
+              f"{row['value']:.4f}, {distance:.4f} from nearest line, 90th pct change {p90:.4f} -> {risk}")
 
 
 if __name__ == "__main__":

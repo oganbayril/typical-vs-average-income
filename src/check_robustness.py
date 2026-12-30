@@ -5,9 +5,10 @@ For every country and year where both Eurostat and the OECD have a ratio
 This does not change any layer; it measures how far an OECD-extension value
 could sit from where Eurostat would have put it.
 
-The result is also split by survey: for 19 of the 27 countries the OECD uses the
+The result is also split by survey: for 19 of the 30 countries the OECD uses the
 same survey as Eurostat (EU-SILC), so agreement there says little about the
-extension countries, which all have surveys of their own.
+extension countries, which all have surveys of their own. For three countries the
+OECD's survey was not looked up (decisions.OECD_SURVEY_NOT_CHECKED).
 
 Also checked:
 - The year shift itself: the same comparison without the shift. If the
@@ -28,7 +29,7 @@ Run after load_eurostat.py and load_oecd.py:
 
 import pandas as pd
 
-from decisions import OECD_OWN_SURVEY, OUTLIER_GAP, SOURCE_UNCERTAINTY
+from decisions import OECD_OWN_SURVEY, OECD_SURVEY_NOT_CHECKED, OUTLIER_GAP, SOURCE_UNCERTAINTY
 from sources import PROCESSED_DIR, save_check
 
 CLOSE = 0.01
@@ -131,7 +132,10 @@ def main():
 
     print("\nSplit by the survey the OECD uses:")
     own_survey = pairs["country"].isin(OECD_OWN_SURVEY)
-    for label, group in [("same survey (EU-SILC)", pairs[~own_survey]), ("a different survey", pairs[own_survey])]:
+    not_checked = pairs["country"].isin(OECD_SURVEY_NOT_CHECKED)
+    for label, group in [("same survey (EU-SILC)", pairs[~own_survey & ~not_checked]),
+                         ("a different survey", pairs[own_survey]),
+                         ("survey not looked up", pairs[not_checked])]:
         difference = group["abs_difference"]
         print(f"  {label}: {len(group)} pairs, {group['country'].nunique()} countries, "
               f"within {CLOSE} {(difference <= CLOSE).mean():.0%}, within {ACCEPTABLE} {(difference <= ACCEPTABLE).mean():.0%}, "

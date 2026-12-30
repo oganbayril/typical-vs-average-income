@@ -55,12 +55,17 @@ TIER_BOUNDARIES = [0.73, 0.82, 0.90]
 SOURCE_UNCERTAINTY = 0.03
 
 # Countries with both sources where the OECD uses a national survey or register
-# instead of Eurostat's survey (EU-SILC). For the other 19 the OECD uses EU-SILC
+# instead of Eurostat's survey (EU-SILC). For 19 others the OECD uses EU-SILC
 # too, so the sources agree almost by construction. The countries the map takes
 # from the OECD all have national surveys, so only these eight show how far such
 # a value can be from Eurostat's. From the OECD's source list (December 2026),
 # link in DATA_NOTES.md section 9.
 OECD_OWN_SURVEY = {"DEU", "DNK", "FIN", "FRA", "GBR", "NLD", "NOR", "SWE"}
+
+# In the OECD database without being OECD members. Used only to compare the two
+# sources, never on the map. Which survey the OECD uses for them was not looked up,
+# so check_robustness.py keeps them out of both survey groups (DATA_NOTES.md A2).
+OECD_SURVEY_NOT_CHECKED = {"BGR", "HRV", "ROU"}
 
 # --- Years -------------------------------------------------------------------
 
@@ -85,7 +90,7 @@ MAP_FIRST_INCOME_YEAR = 2002
 # European Community Household Panel (ECHP, 1995-2001) or from national
 # surveys (around 2000-2004), and are not comparable, so they are dropped
 # rather than spliced on. Countries not listed start in 2005, or later when
-# their Eurostat data simply begins later (e.g. Bulgaria 2006, Romania 2007).
+# their Eurostat data simply begins later (e.g. Romania 2007, Croatia 2010).
 SILC_FIRST_YEAR = {
     # EU-SILC launched in 2003 in these countries (under a gentlemen's
     # agreement, before the regulation).
@@ -94,6 +99,9 @@ SILC_FIRST_YEAR = {
     # 2004: the rest of the EU-15 except DE, NL, UK, plus Estonia and Iceland.
     "ES": 2004, "FI": 2004, "FR": 2004, "IT": 2004, "PT": 2004, "SE": 2004,
     "EE": 2004, "IS": 2004,
+    # Bulgaria: EU-SILC from 2006. ilc_mdes04 and ilc_mdes09 also have a 2005
+    # value, identical to 2006 and without a flag (DATA_NOTES.md A5).
+    "BG": 2006,
     # Türkiye: EU-SILC from 2006. ilc_li02 also has a 2002 value from before
     # EU-SILC, and flags a break in 2006.
     "TR": 2006,
@@ -143,6 +151,8 @@ PROJECT_FLAGS = {
 #    country's usual distance, so the second source does not show the spike.
 # 0.025 is about the 90th percentile of the ratio's one-year changes (year_changes.py).
 # Without an OECD value the rule cannot be applied: DATA_NOTES.md N5 lists those spikes.
+# Where the OECD uses EU-SILC too, a problem in the survey itself would be in both
+# sources, and the rule would miss it.
 OUTLIER_GAP = 0.025
 
 # OECD OBS_STATUS codes (SDMX standard).

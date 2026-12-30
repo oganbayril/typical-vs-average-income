@@ -79,33 +79,37 @@ Eurostat series has ended, it shows the OECD value if that is newer
 ## Data limitations
 
 1. **Older Eurostat figures are left out.** Before EU-SILC (2003-2005
-   depending on the country, 2006 for Türkiye), Eurostat's series come from
-   an earlier survey (ECHP) or national surveys. They are not comparable and
-   are dropped, not spliced on.
+   depending on the country, 2006 for Bulgaria and Türkiye), Eurostat's series
+   come from an earlier survey (ECHP) or national surveys. They are not
+   comparable and are dropped, not spliced on.
 2. **Eurostat and OECD income levels cannot be mixed.** For the same country
-   and year the OECD median is 5-35% higher than Eurostat's. The OECD divides
-   household income by the square root of household size; Eurostat uses the
+   and year the OECD median is usually 4-20% higher than Eurostat's (9 in 10
+   cases), but not always: for the UK it is between 5% lower and 4% higher. The
+   OECD divides household income by the square root of household size; Eurostat uses the
    "modified OECD" scale. Only the ratio (which has no unit) is used from the
    OECD, and only for countries Eurostat does not cover.
 3. **Year labels differ by one.** Eurostat labels by survey year, the OECD by
    income year. OECD years are shifted +1. Checked: the shifted pairs match
-   better (mean absolute difference 0.009) than unshifted ones (0.013).
-4. **The ratio depends somewhat on the source.** Both sources cover 27
-   countries (458 country-years). In 19 of them the OECD uses the same survey
+   better (mean absolute difference 0.009) than unshifted ones (0.014).
+4. **The ratio depends somewhat on the source.** Both sources cover 30
+   countries (512 country-years). In 19 of them the OECD uses the same survey
    as Eurostat (EU-SILC), so the close agreement there (99% within 0.03) says
    little about the countries the map takes from the OECD: those all have a
-   survey of their own. The fair test is the other 8 countries, where the OECD
-   also uses a different survey:
+   survey of their own. The fair test is the 8 countries where the OECD also
+   uses a different survey. For Bulgaria, Croatia and Romania, which are not OECD
+   members, the OECD's survey was not looked up, so they are listed separately:
 
    | OECD source | Country-years | Within 0.01 | Within 0.03 | Median difference | Largest |
    |---|---|---|---|---|---|
    | EU-SILC (19 countries) | 347 | 80% | 99% | 0.005 | 0.033 |
    | A different survey (8 countries) | 111 | 47% | 84% | 0.011 | 0.062 |
+   | Not looked up (3 countries) | 54 | 80% | 100% | 0.004 | 0.024 |
 
    So read OECD values as about ±0.03 against the Eurostat countries, with
    about 1 in 6 further off. The Netherlands, the UK and Sweden differ
-   systematically (OECD 0.02-0.04 lower). In rankings over all 27 countries, a
-   country moves 1 place at the median and up to 4 places in 9 cases out of 10.
+   systematically (OECD 0.02-0.04 lower). When the countries with both sources
+   are ranked year by year (14 to 28 countries), a country moves 1 place at the
+   median and up to 5 places in 9 cases out of 10.
    The OECD's survey per country is in its
    [source list](https://oecd.org/content/dam/oecd/en/data/datasets/income-and-wealth-distribution-databases/idd-metadata-sources-and-income-years.pdf)
    (December 2026).
@@ -138,13 +142,16 @@ Eurostat series has ended, it shows the OECD value if that is newer
    (2012) without marking a break. The ratio moves by only about 0.002 at
    either point, so they are documented (DATA_NOTES N2), not flagged.
 10. **Series checked before publishing** (not altered):
-    - **Slovakia** (ratio 0.94-0.99): plausible. Slovakia has the EU's lowest
-      Gini (about 21-24), and the OECD gives 0.95-0.97 independently. The
-      2023 value (0.990) is a one-year spike seen only in Eurostat (OECD:
-      0.957) and is unexplained; it is flagged `unexplained_outlier`.
-      The flag follows a written rule (`decisions.OUTLIER_GAP`, DATA_NOTES N4),
-      which no other value meets. It needs an OECD value to compare with, so it
-      cannot check 10 of the 37 Eurostat countries. 2025 has a flagged break.
+    - **Slovakia** (ratio 0.94-0.99 since 2015): plausible, but not confirmed
+      by an independent source. Slovakia has the EU's lowest Gini (about 21-24)
+      and the OECD gives 0.93-0.97, but all of these come from the same survey
+      (EU-SILC). The 2023 value (0.990) is a one-year spike seen only in
+      Eurostat's figures (OECD: 0.957) and is unexplained; it is flagged
+      `unexplained_outlier`. The flag follows a written rule
+      (`decisions.OUTLIER_GAP`, DATA_NOTES N4), which no other value meets. The
+      rule needs an OECD value to compare with, so it cannot check 7 of the 37
+      Eurostat countries. In 19 others the OECD uses the same survey, so the rule
+      would miss a problem in the survey itself. 2025 has a flagged break.
     - **Malta** (0.850 in 2024 to 0.888 in 2025): Eurostat's Gini and income
       shares move the same way, but no cause was found and no second source
       covers Malta. Not flagged; its tier is the same in both years.
@@ -225,10 +232,12 @@ four years old, 9 in 10 values have moved less than 0.04, about as much as
 Eurostat and the OECD differ when their surveys differ (9 in 10 within 0.043). So an older value can only
 change the picture for a country close to a tier line. The two countries
 with data from income year 2022 or earlier (Australia 2020, Japan 2021) have
-a dashed outline. Both are further from a line than 9 in 10 changes of their
-data's age, though only just. **Caveat:** Montenegro (income year 2023,
-0.916) is only 0.016 above the 0.90 line, less than the 90th-percentile
-one-year change (0.025), so its tier could be different with 2024 data.
+a dashed outline. Japan is further from a line than 9 in 10 changes of its
+data's age, though only just. **Caveats:** Australia (0.861) is 0.039 below the
+0.90 line, no more than the 90th-percentile four-year change (0.039), and
+Montenegro (income year 2023, 0.916) is only 0.016 above it, less than the
+90th-percentile one-year change (0.025). Either could be in another tier with
+2024 data.
 (`src/probes/probe_year_mixing.py`.)
 
 ### Why coverage varies by year
@@ -304,7 +313,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.13 (or
 ```bash
 uv sync
 uv run python src/load_eurostat.py     # EU-SILC layers + eurostat_ratio.csv
-uv run python src/load_oecd.py         # OECD ratio, all OECD countries
+uv run python src/load_oecd.py         # OECD ratio, all countries in scope
 uv run python src/build_headline.py    # -> layer_median_mean_ratio.csv
 uv run python src/check_robustness.py  # Eurostat vs OECD comparison
 uv run python src/build_snapshot.py    # -> snapshot_median_mean_ratio.csv

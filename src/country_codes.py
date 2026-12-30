@@ -58,7 +58,8 @@ EUROSTAT_TO_ISO3 = {
 
 # The 38 OECD member countries (2026). Those with no Eurostat income data get
 # the OECD extension layer instead (see build_headline.py). The OECD tables
-# also contain some non-members (e.g. Brazil, China); they are out of scope.
+# also contain some non-members. Bulgaria, Croatia and Romania are kept to compare
+# the two sources (load_oecd.py); the others (e.g. Brazil, China) are out of scope.
 OECD_MEMBERS_ISO3 = {
     "AUS", "AUT", "BEL", "CAN", "CHE", "CHL", "COL", "CRI", "CZE", "DEU",
     "DNK", "ESP", "EST", "FIN", "FRA", "GBR", "GRC", "HUN", "IRL", "ISL",
